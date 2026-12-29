@@ -4,12 +4,13 @@
 # Cara pakai:
 #   sudo APP_DIR=/var/www/dashboard_sanmedica ./deploy/deploy.sh
 #
-# Variabel opsional: APP_DIR, PHP_VERSION.
+# Jika APP_DIR adalah repo git, skrip menjalankan `git pull --ff-only` dulu
+# (matikan dengan GIT_PULL=0). Variabel opsional: APP_DIR, PHP_VERSION, GIT_PULL.
 
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-/var/www/dashboard_sanmedica}"
-PHP_VERSION="${PHP_VERSION:-8.4}"
+APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+PHP_VERSION="${PHP_VERSION:-$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')}"
 WWW_USER="www-data"
 
 if [[ "${EUID}" -ne 0 ]]; then
@@ -24,6 +25,11 @@ fi
 
 export COMPOSER_ALLOW_SUPERUSER=1
 cd "${APP_DIR}"
+
+if [[ "${GIT_PULL:-1}" == "1" && -d .git ]]; then
+    echo "==> Git pull --ff-only"
+    git pull --ff-only
+fi
 
 echo "==> Composer dependencies"
 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
