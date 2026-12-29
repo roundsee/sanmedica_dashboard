@@ -97,14 +97,15 @@ case "${DB_BOOTSTRAP}" in
                 mysql:8.0 \
                 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
         fi
+        ROOT_PASS="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${DB_CONTAINER}" | sed -n 's/^MYSQL_ROOT_PASSWORD=//p' | head -1)"
         for attempt in $(seq 1 30); do
-            if docker exec -e MYSQL_PWD="${DB_ROOT_PASS}" "${DB_CONTAINER}" \
+            if docker exec -e MYSQL_PWD="${ROOT_PASS}" "${DB_CONTAINER}" \
                 mysqladmin ping --silent >/dev/null 2>&1; then
                 break
             fi
             sleep 2
         done
-        docker exec -e MYSQL_PWD="${DB_ROOT_PASS}" "${DB_CONTAINER}" \
+        docker exec -e MYSQL_PWD="${ROOT_PASS}" "${DB_CONTAINER}" \
             mysql -u root -e "SHOW DATABASES LIKE '${DB_NAME}';" | grep -q "${DB_NAME}"
         ;;
     container)
