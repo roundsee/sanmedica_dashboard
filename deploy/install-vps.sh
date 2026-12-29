@@ -24,7 +24,8 @@ set -euo pipefail
 
 APP_DIR="${APP_DIR:-/var/www/sanmedica.ytic.org}"
 DOMAIN="${DOMAIN:-sanmedica.ytic.org}"
-PHP_VERSION="${PHP_VERSION:-8.3}"
+PHP_VERSION="${PHP_VERSION:-8.4}"
+PHP_BIN="${PHP_BIN:-/usr/bin/php${PHP_VERSION}}"
 DB_BOOTSTRAP="${DB_BOOTSTRAP:-container}"
 DB_CONTAINER="${DB_CONTAINER:-mysql80}"
 DB_PORT="${DB_PORT:-3307}"
@@ -67,10 +68,18 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 export COMPOSER_ALLOW_SUPERUSER=1
 
-echo "==> 2/9 Ekstensi PHP yang kurang (gd, intl)"
+echo "==> 2/9 PHP ${PHP_VERSION} + ekstensi (gd, intl)"
+if [[ ! -x "${PHP_BIN}" ]]; then
+    apt-get update -y
+    apt-get install -y \
+        "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-cli" "php${PHP_VERSION}-mysql" \
+        "php${PHP_VERSION}-mbstring" "php${PHP_VERSION}-xml" "php${PHP_VERSION}-curl" \
+        "php${PHP_VERSION}-zip" "php${PHP_VERSION}-gd" "php${PHP_VERSION}-intl" \
+        "php${PHP_VERSION}-bcmath"
+fi
 NEEDS_INSTALL=0
 for ext in gd intl; do
-    if ! php -m | grep -qi "^${ext}$"; then
+    if ! "${PHP_BIN}" -m | grep -qi "^${ext}$"; then
         NEEDS_INSTALL=1
     fi
 done
@@ -78,6 +87,7 @@ if [[ "${NEEDS_INSTALL}" == "1" ]]; then
     apt-get update -y
     apt-get install -y "php${PHP_VERSION}-gd" "php${PHP_VERSION}-intl"
 fi
+"${PHP_BIN}" -v | head -1
 
 echo "==> 3/9 Batas upload PHP-FPM"
 cp "${APP_DIR}/deploy/php-fpm.ini" "/etc/php/${PHP_VERSION}/fpm/conf.d/99-sanmedica.ini"
@@ -153,9 +163,9 @@ chmod 640 "${APP_DIR}/.env"
 
 echo "==> 6/9 Composer + aset frontend"
 cd "${APP_DIR}"
-composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+"${PHP_BIN}" "$(command -v composer)" install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 if ! grep -q '^APP_KEY=base64:' .env; then
-    php artisan key:generate --force --no-interaction
+    "${PHP_BIN}" artisan key:generate --force --no-interaction
 fi
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
     npm ci --no-audit --no-fund
@@ -167,12 +177,12 @@ if [[ ! -f public/build/manifest.json ]]; then
 fi
 
 echo "==> 7/9 Migrasi + seed data awal"
-php artisan migrate --seed --force --no-interaction
+"${PHP_BIN}" artisan migrate --seed --force --no-interaction
 
 echo "==> 8/9 Izin, cache, dan Nginx"
 chown -R "${WWW_USER}:${WWW_USER}" storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
-php artisan optimize --no-interaction
+"${PHP_BIN}" artisan optimize --no-interaction
 sed \
     -e "s|__DOMAIN__|${DOMAIN}|g" \
     -e "s|__APP_DIR__|${APP_DIR}|g" \
@@ -191,6 +201,13 @@ else
         --non-interactive --agree-tos --register-unsafely-without-email --redirect
     systemctl reload nginx
 fi
+
+echo "==> Simpan konfigurasi deploy untuk update berikutnya"
+cat > /etc/sanmedica-deploy.conf <<EOF
+APP_DIR=${APP_DIR}
+PHP_VERSION=${PHP_VERSION}
+PHP_BIN=${PHP_BIN}
+EOF
 
 echo
 echo "Selesai: https://${DOMAIN}/"

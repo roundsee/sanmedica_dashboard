@@ -2,15 +2,24 @@
 # Update kode setelah deploy pertama (TANPA seed, agar data Excel tidak tertimpa).
 #
 # Cara pakai:
-#   sudo APP_DIR=/var/www/dashboard_sanmedica ./deploy/deploy.sh
+#   sudo ./deploy/deploy.sh
 #
 # Jika APP_DIR adalah repo git, skrip menjalankan `git pull --ff-only` dulu
-# (matikan dengan GIT_PULL=0). Variabel opsional: APP_DIR, PHP_VERSION, GIT_PULL.
+# (matikan dengan GIT_PULL=0). Variabel opsional: APP_DIR, PHP_VERSION, PHP_BIN,
+# GIT_PULL, DEPLOY_CONFIG. Berkas /etc/sanmedica-deploy.conf (ditulis saat
+# instalasi) dibaca otomatis bila ada.
 
 set -euo pipefail
 
+DEPLOY_CONFIG="${DEPLOY_CONFIG:-/etc/sanmedica-deploy.conf}"
+if [[ -f "${DEPLOY_CONFIG}" ]]; then
+    # shellcheck disable=SC1090
+    source "${DEPLOY_CONFIG}"
+fi
+
 APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-PHP_VERSION="${PHP_VERSION:-$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')}"
+PHP_BIN="${PHP_BIN:-php}"
+PHP_VERSION="${PHP_VERSION:-$("${PHP_BIN}" -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')}"
 WWW_USER="www-data"
 
 if [[ "${EUID}" -ne 0 ]]; then
@@ -32,7 +41,7 @@ if [[ "${GIT_PULL:-1}" == "1" && -d .git ]]; then
 fi
 
 echo "==> Composer dependencies"
-composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+"${PHP_BIN}" "$(command -v composer)" install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 
 echo "==> Aset frontend"
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
@@ -54,11 +63,11 @@ if [[ ! -f public/build/manifest.json ]]; then
 fi
 
 echo "==> Migrasi (tanpa seed)"
-php artisan migrate --force --no-interaction
+"${PHP_BIN}" artisan migrate --force --no-interaction
 
 echo "==> Cache & izin"
-php artisan optimize:clear --no-interaction
-php artisan optimize --no-interaction
+"${PHP_BIN}" artisan optimize:clear --no-interaction
+"${PHP_BIN}" artisan optimize --no-interaction
 chown -R "${WWW_USER}:${WWW_USER}" storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
 
