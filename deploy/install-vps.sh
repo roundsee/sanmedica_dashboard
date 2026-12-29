@@ -11,16 +11,24 @@
 #   git clone https://github.com/roundsee/sanmedica_dashboard.git /var/www/sanmedica.ytic.org
 #   sudo DOMAIN=sanmedica.ytic.org DB_PASS='password-kuat' bash /var/www/sanmedica.ytic.org/deploy/install-vps.sh
 #
-# Variabel opsional: APP_DIR, DOMAIN, PHP_VERSION, DB_CONTAINER, DB_PORT,
-#                    DB_NAME, DB_USER, DB_PASS, SKIP_CERTBOT, REPO_URL, BRANCH.
+# Mode database (DB_BOOTSTRAP):
+#   new-container -> buat container MySQL 8 khusus di 127.0.0.1:${DB_PORT}
+#   container     -> pakai container existing, buat DB/user lewat root (default)
+#   external      -> DB sudah disiapkan, lewati pembuatan
+#
+# Variabel opsional: APP_DIR, DOMAIN, PHP_VERSION, DB_BOOTSTRAP, DB_CONTAINER,
+#                    DB_PORT, DB_NAME, DB_USER, DB_PASS, DB_ROOT_PASS,
+#                    SKIP_CERTBOT, REPO_URL, BRANCH.
 
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/var/www/sanmedica.ytic.org}"
 DOMAIN="${DOMAIN:-sanmedica.ytic.org}"
 PHP_VERSION="${PHP_VERSION:-8.3}"
+DB_BOOTSTRAP="${DB_BOOTSTRAP:-container}"
 DB_CONTAINER="${DB_CONTAINER:-mysql80}"
 DB_PORT="${DB_PORT:-3307}"
+DB_ROOT_PASS="${DB_ROOT_PASS:-$(openssl rand -hex 16)}"
 DB_NAME="${DB_NAME:-sanmedica_keu}"
 DB_USER="${DB_USER:-sanmedica}"
 DB_PASS="${DB_PASS:-CHANGE_ME_STRONG_PASSWORD}"
@@ -75,21 +83,54 @@ echo "==> 3/9 Batas upload PHP-FPM"
 cp "${APP_DIR}/deploy/php-fpm.ini" "/etc/php/${PHP_VERSION}/fpm/conf.d/99-sanmedica.ini"
 systemctl restart "php${PHP_VERSION}-fpm"
 
-echo "==> 4/9 Database ${DB_NAME} di container ${DB_CONTAINER}"
-ROOT_PASS="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${DB_CONTAINER}" | sed -n 's/^MYSQL_ROOT_PASSWORD=//p' | head -1)"
-if [[ -z "${ROOT_PASS}" ]]; then
-    echo "MYSQL_ROOT_PASSWORD tidak ditemukan pada container ${DB_CONTAINER}." >&2
-    exit 1
-fi
-DB_PASS_SQL="${DB_PASS//\\/\\\\}"
-DB_PASS_SQL="${DB_PASS_SQL//\'/\\\'}"
-docker exec -e MYSQL_PWD="${ROOT_PASS}" -i "${DB_CONTAINER}" mysql -u root <<SQL
+echo "==> 4/9 Database ${DB_NAME} (mode: ${DB_BOOTSTRAP})"
+case "${DB_BOOTSTRAP}" in
+    new-container)
+        if ! docker inspect "${DB_CONTAINER}" >/dev/null 2>&1; then
+            docker run -d --name "${DB_CONTAINER}" --restart unless-stopped \
+                -e MYSQL_ROOT_PASSWORD="${DB_ROOT_PASS}" \
+                -e MYSQL_DATABASE="${DB_NAME}" \
+                -e MYSQL_USER="${DB_USER}" \
+                -e MYSQL_PASSWORD="${DB_PASS}" \
+                -v "${DB_CONTAINER}-data:/var/lib/mysql" \
+                -p "127.0.0.1:${DB_PORT}:3306" \
+                mysql:8.0 \
+                --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+        fi
+        for attempt in $(seq 1 30); do
+            if docker exec -e MYSQL_PWD="${DB_ROOT_PASS}" "${DB_CONTAINER}" \
+                mysqladmin ping --silent >/dev/null 2>&1; then
+                break
+            fi
+            sleep 2
+        done
+        docker exec -e MYSQL_PWD="${DB_ROOT_PASS}" "${DB_CONTAINER}" \
+            mysql -u root -e "SHOW DATABASES LIKE '${DB_NAME}';" | grep -q "${DB_NAME}"
+        ;;
+    container)
+        ROOT_PASS="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${DB_CONTAINER}" | sed -n 's/^MYSQL_ROOT_PASSWORD=//p' | head -1)"
+        if [[ -z "${ROOT_PASS}" ]]; then
+            echo "MYSQL_ROOT_PASSWORD tidak ditemukan pada container ${DB_CONTAINER}." >&2
+            exit 1
+        fi
+        DB_PASS_SQL="${DB_PASS//\\/\\\\}"
+        DB_PASS_SQL="${DB_PASS_SQL//\'/\\\'}"
+        docker exec -e MYSQL_PWD="${ROOT_PASS}" -i "${DB_CONTAINER}" mysql -u root <<SQL
 CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASS_SQL}';
 ALTER USER '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASS_SQL}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'%';
 FLUSH PRIVILEGES;
 SQL
+        ;;
+    external)
+        echo "DB sudah disiapkan eksternal; lewati pembuatan."
+        ;;
+    *)
+        echo "DB_BOOTSTRAP tidak dikenal: ${DB_BOOTSTRAP}" >&2
+        exit 1
+        ;;
+esac
 
 echo "==> 5/9 File .env production"
 export APP_DIR DOMAIN DB_NAME DB_USER DB_PASS DB_PORT
