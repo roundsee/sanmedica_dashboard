@@ -1,0 +1,2393 @@
+{
+  "opening_aug31": 2464381746,
+  "closing_nov30": 1762847028.01,
+  "depr_annual": 95992074,
+  "depr_monthly": 7999339.5,
+  "bpjs_nov_receivable": 4196177820,
+  "ap_vendor_total_count": 32,
+  "ar_cust_total_count": 105,
+  "ki_meta": {
+    "plafon_total": 48400000000,
+    "sisa_pokok_nov30": 46003951890.03,
+    "pokok_bulanan": 500042955.33,
+    "pokok_t1": 104166666.67,
+    "pokok_t2_each": 98969072.16
+  },
+  "bank_balances": [
+    {
+      "bank": "BCA",
+      "aug31": 2052341603,
+      "sep30": 1678930802.9,
+      "okt31": 1171171362.79,
+      "nov30": 1097043772.01
+    },
+    {
+      "bank": "BRI",
+      "aug31": 95759114,
+      "sep30": 200932780,
+      "okt31": 100163486,
+      "nov30": 278967074
+    },
+    {
+      "bank": "BNI",
+      "aug31": 133336867,
+      "sep30": 329240295,
+      "okt31": 331584812,
+      "nov30": 141501376
+    },
+    {
+      "bank": "MANDIRI",
+      "aug31": 127882862,
+      "sep30": 126850931,
+      "okt31": 256841566,
+      "nov30": 137553167
+    },
+    {
+      "bank": "KAS",
+      "aug31": 55061300,
+      "sep30": 669113717,
+      "okt31": 545137044,
+      "nov30": 107781639
+    }
+  ],
+  "historical_monthly": [
+    {
+      "key": "sep",
+      "month": "Sep 2026",
+      "short": "Sep 26",
+      "bankKey": "sep30",
+      "rev_rj": 3050284192,
+      "rev_ri": 5113465177,
+      "rev_nonmed": 63586278.32,
+      "revenue": 8227335647.32,
+      "farmasi_exp": 1688845561,
+      "cogs_non_pbf": 1400539473,
+      "gross_profit": 5137950613.32,
+      "opex": 1601077650.06,
+      "ebitda": 3536872963.26,
+      "depreciation": 7999339.5,
+      "ebit": 3528873623.76,
+      "ki_bunga": 306797189.67,
+      "ki_pokok": 500042955.33,
+      "ebt": 3222076434.09,
+      "cash_in": 6883739391.95,
+      "out_pbf": 1543215612,
+      "out_cogs": 1409322843,
+      "out_opex": 1635331988.05,
+      "out_pajak": 201799576,
+      "capex": 402596000,
+      "ki_bank": 806840145,
+      "pt_ssm": 343946448,
+      "cash_out": 6343052612.05,
+      "net_cash": 540686779.9,
+      "ending_cash": 3005068525.9
+    },
+    {
+      "key": "okt",
+      "month": "Okt 2026",
+      "short": "Okt 26",
+      "bankKey": "okt31",
+      "rev_rj": 2623175779,
+      "rev_ri": 4104502962,
+      "rev_nonmed": 20938731.39,
+      "revenue": 6748617472.39,
+      "farmasi_exp": 2431020897,
+      "cogs_non_pbf": 1722736549,
+      "gross_profit": 2594860026.39,
+      "opex": 1823435308.68,
+      "ebitda": 771424717.71,
+      "depreciation": 7999339.5,
+      "ebit": 763425378.21,
+      "ki_bunga": 293775235.67,
+      "ki_pokok": 500042955.33,
+      "ebt": 469650142.54,
+      "cash_in": 7780997083.57,
+      "out_pbf": 2483596363,
+      "out_cogs": 1747660394,
+      "out_opex": 1862788303.68,
+      "out_pajak": 180967983,
+      "capex": 909170650,
+      "ki_bank": 793818191,
+      "pt_ssm": 403168354,
+      "cash_out": 8381170238.68,
+      "net_cash": -600173155.11,
+      "ending_cash": 2404898270.79
+    },
+    {
+      "key": "nov",
+      "month": "Nov 2026",
+      "short": "Nov 26",
+      "bankKey": "nov30",
+      "rev_rj": 2508912680,
+      "rev_ri": 6485820270,
+      "rev_nonmed": 42151962.01,
+      "revenue": 9036884912.01,
+      "farmasi_exp": 1749448527,
+      "cogs_non_pbf": 1505396528,
+      "gross_profit": 5782039857.01,
+      "opex": 1788492928,
+      "ebitda": 3993546929.01,
+      "depreciation": 7999339.5,
+      "ebit": 3985547589.51,
+      "ki_bunga": 300338299.67,
+      "ki_pokok": 500042955.33,
+      "ebt": 3685209289.84,
+      "cash_in": 7073964160.94,
+      "out_pbf": 1837708343,
+      "out_cogs": 1437364669,
+      "out_opex": 1906617564.72,
+      "out_pajak": 199478587,
+      "capex": 948970985,
+      "ki_bank": 800381255,
+      "pt_ssm": 585494000,
+      "cash_out": 7716015403.72,
+      "net_cash": -642051242.78,
+      "ending_cash": 1762847028.01
+    }
+  ],
+  "monthly_avg_cashflow": {
+    "in_ops": 7246233545.49,
+    "var_pbf": 1954840106,
+    "var_cogs": 1531449302,
+    "fix_opex": 1801579285.48,
+    "fix_pajak": 194082048.67,
+    "ki_pokok": 500042955.33,
+    "ki_bunga_okt_flat": 293775235.67,
+    "ki_total_okt_flat": 793818191,
+    "discr_capex": 753579211.67,
+    "discr_ssm": 444202934
+  },
+  "ki_proj_12m": [
+    {
+      "month": "Des 2026",
+      "short": "Des 26",
+      "days": 30,
+      "pokok": 500042955.33,
+      "bunga_exact": 287524699.31,
+      "bunga_flat": 293775235.67,
+      "bunga_t1": 59895833.33,
+      "bunga_t2_each": 56907216.49,
+      "sisa_pokok": 45503908934.71
+    },
+    {
+      "month": "Jan 2027",
+      "short": "Jan 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 293879411.87,
+      "bunga_flat": 293879411.87,
+      "bunga_t1": 61219618.06,
+      "bunga_t2_each": 58164948.45,
+      "sisa_pokok": 45003865979.38
+    },
+    {
+      "month": "Feb 2027",
+      "short": "Feb 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 290649967.78,
+      "bunga_flat": 290649967.78,
+      "bunga_t1": 60546875,
+      "bunga_t2_each": 57525773.2,
+      "sisa_pokok": 44503823024.06
+    },
+    {
+      "month": "Mar 2027",
+      "short": "Mar 27",
+      "days": 28,
+      "pokok": 500042955.33,
+      "bunga_exact": 259605634.31,
+      "bunga_flat": 259605634.31,
+      "bunga_t1": 54079861.11,
+      "bunga_t2_each": 51381443.3,
+      "sisa_pokok": 44003780068.73
+    },
+    {
+      "month": "Apr 2027",
+      "short": "Apr 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 284191079.61,
+      "bunga_flat": 284191079.61,
+      "bunga_t1": 59201388.89,
+      "bunga_t2_each": 56247422.68,
+      "sisa_pokok": 43503737113.4
+    },
+    {
+      "month": "Mei 2027",
+      "short": "Mei 27",
+      "days": 30,
+      "pokok": 500042955.33,
+      "bunga_exact": 271898356.96,
+      "bunga_flat": 271898356.96,
+      "bunga_t1": 56640625,
+      "bunga_t2_each": 53814432.99,
+      "sisa_pokok": 43003694158.08
+    },
+    {
+      "month": "Jun 2027",
+      "short": "Jun 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 277732191.44,
+      "bunga_flat": 277732191.44,
+      "bunga_t1": 57855902.78,
+      "bunga_t2_each": 54969072.16,
+      "sisa_pokok": 42503651202.75
+    },
+    {
+      "month": "Jul 2027",
+      "short": "Jul 27",
+      "days": 30,
+      "pokok": 500042955.33,
+      "bunga_exact": 265647820.02,
+      "bunga_flat": 265647820.02,
+      "bunga_t1": 55338541.67,
+      "bunga_t2_each": 52577319.59,
+      "sisa_pokok": 42003608247.42
+    },
+    {
+      "month": "Ags 2027",
+      "short": "Ags 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 271273303.26,
+      "bunga_flat": 271273303.26,
+      "bunga_t1": 56510416.67,
+      "bunga_t2_each": 53690721.65,
+      "sisa_pokok": 41503565292.1
+    },
+    {
+      "month": "Sep 2027",
+      "short": "Sep 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 268043859.18,
+      "bunga_flat": 268043859.18,
+      "bunga_t1": 55837673.61,
+      "bunga_t2_each": 53051546.39,
+      "sisa_pokok": 41003522336.77
+    },
+    {
+      "month": "Okt 2027",
+      "short": "Okt 27",
+      "days": 30,
+      "pokok": 500042955.33,
+      "bunga_exact": 256272014.6,
+      "bunga_flat": 256272014.6,
+      "bunga_t1": 53385416.67,
+      "bunga_t2_each": 50721649.48,
+      "sisa_pokok": 40503479381.44
+    },
+    {
+      "month": "Nov 2027",
+      "short": "Nov 27",
+      "days": 31,
+      "pokok": 500042955.33,
+      "bunga_exact": 261584971.01,
+      "bunga_flat": 261584971.01,
+      "bunga_t1": 54492187.5,
+      "bunga_t2_each": 51773195.88,
+      "sisa_pokok": 40003436426.12
+    }
+  ],
+  "pnl_cogs_sub": [
+    {
+      "name": "Jasa Medis Dokter",
+      "sep": 1103207076,
+      "okt": 1242788781,
+      "nov": 1157391832,
+      "items": [
+        {
+          "tgl": "2026-10-05",
+          "uraian": "Jasmed Dokter Bulan September 2026",
+          "nilai": 1242788781
+        },
+        {
+          "tgl": "2026-11-05",
+          "uraian": "Jasmed Dokter Bulan Oktober 2026",
+          "nilai": 1157391832
+        },
+        {
+          "tgl": "2026-09-05",
+          "uraian": "Jasmed Dokter Bulan Agustus 2026",
+          "nilai": 1103207076
+        }
+      ]
+    },
+    {
+      "name": "Gizi / Makan Pasien",
+      "sep": 134690839,
+      "okt": 175000405,
+      "nov": 125523453,
+      "items": [
+        {
+          "tgl": "2026-10-25",
+          "uraian": "Belanja bulanan gizi Oktober",
+          "nilai": 41823304
+        },
+        {
+          "tgl": "2026-10-04",
+          "uraian": "Belanja mingguan gizi 28 Sep–04 Okt",
+          "nilai": 32782300
+        },
+        {
+          "tgl": "2026-11-22",
+          "uraian": "Belanja bulanan Gizi November 2026",
+          "nilai": 32186974
+        }
+      ]
+    },
+    {
+      "name": "BHP Medis & Gas Medis",
+      "sep": 52049836,
+      "okt": 199506015,
+      "nov": 131483743,
+      "items": [
+        {
+          "tgl": "2026-11-10",
+          "uraian": "PT Indomedika Duta Mandiri - Inv 2603265",
+          "nilai": 73856750
+        },
+        {
+          "tgl": "2026-11-10",
+          "uraian": "PT Indomedika Duta Mandiri - KSO September",
+          "nilai": 46647750
+        },
+        {
+          "tgl": "2026-10-05",
+          "uraian": "PT Indomedika Duta Mandiri - Inv 2602859",
+          "nilai": 40607490
+        }
+      ]
+    },
+    {
+      "name": "Lab Rujukan & Labu Darah",
+      "sep": 59006563,
+      "okt": 69130245,
+      "nov": 46284145,
+      "items": [
+        {
+          "tgl": "2026-10-05",
+          "uraian": "PT Prodia Widya Husada - Agustus 2026",
+          "nilai": 31142195
+        },
+        {
+          "tgl": "2026-11-30",
+          "uraian": "Labudarah periode November 2026",
+          "nilai": 24490000
+        },
+        {
+          "tgl": "2026-10-17",
+          "uraian": "PT Prodia Widya Husada - September 2026",
+          "nilai": 23003050
+        }
+      ]
+    },
+    {
+      "name": "Limbah B3, Sewa & Servis Alkes",
+      "sep": 51585159,
+      "okt": 36311103,
+      "nov": 44713355,
+      "items": [
+        {
+          "tgl": "2026-11-11",
+          "uraian": "PT Admiral Blesensa Abadi - Sewa Laser",
+          "nilai": 22200000
+        },
+        {
+          "tgl": "2026-10-20",
+          "uraian": "PT Jabar Laju Transindo - September 2026",
+          "nilai": 19302609
+        },
+        {
+          "tgl": "2026-11-27",
+          "uraian": "PT Jabar Laju Transindo - Oktober 2026",
+          "nilai": 19013355
+        }
+      ]
+    }
+  ],
+  "pnl_opex_sub": [
+    {
+      "name": "SDM (Gaji, Insentif, BPJS, Seragam)",
+      "sep": 1255070253,
+      "okt": 1318946746,
+      "nov": 1361303481,
+      "items": [
+        {
+          "tgl": "2026-11-02",
+          "uraian": "Gaji Karyawan Bulan Oktober 2026",
+          "nilai": 932886011
+        },
+        {
+          "tgl": "2026-09-01",
+          "uraian": "Gaji Karyawan Bulan Agustus 2026",
+          "nilai": 907359783
+        },
+        {
+          "tgl": "2026-10-01",
+          "uraian": "Gaji Karyawan Bulan September 2026",
+          "nilai": 904318924
+        },
+        {
+          "tgl": "2026-10-15",
+          "uraian": "Insentif Karyawan periode September 2026",
+          "nilai": 171578457
+        }
+      ]
+    },
+    {
+      "name": "Umum, ATK, Transport & Adm",
+      "sep": 100959176.06,
+      "okt": 204596790.68,
+      "nov": 98799668,
+      "items": [
+        {
+          "tgl": "2026-10-02",
+          "uraian": "Pembelian 3 pcs PC Lenovo ThinkCentre",
+          "nilai": 24720000
+        },
+        {
+          "tgl": "2026-10-29",
+          "uraian": "PT Badhara Afiat - Kalibrasi 49 Unit Alkes",
+          "nilai": 18562934
+        },
+        {
+          "tgl": "2026-11-05",
+          "uraian": "Mitra Medika - Instalasi Gas Medis NICU",
+          "nilai": 15000000
+        }
+      ]
+    },
+    {
+      "name": "Utilitas (Listrik, Internet, Telp, PDAM)",
+      "sep": 114119972,
+      "okt": 131319455,
+      "nov": 142602393,
+      "items": [
+        {
+          "tgl": "2026-11-10",
+          "uraian": "Tagihan Listrik PLN kWh Baru (Nov)",
+          "nilai": 67027000
+        },
+        {
+          "tgl": "2026-10-08",
+          "uraian": "Tagihan Listrik PLN kWh Baru (Okt)",
+          "nilai": 65945920
+        },
+        {
+          "tgl": "2026-09-08",
+          "uraian": "Tagihan Listrik PLN kWh Baru (Sep)",
+          "nilai": 55612480
+        }
+      ]
+    },
+    {
+      "name": "Marketing, Humas & Percetakan",
+      "sep": 73602929,
+      "okt": 100200296,
+      "nov": 87643067,
+      "items": [
+        {
+          "tgl": "2026-10-27",
+          "uraian": "Sponsor Hari Kesehatan Nasional ke-62",
+          "nilai": 18650000
+        },
+        {
+          "tgl": "2026-11-27",
+          "uraian": "Kreasi Utama - Invoice 20277 (Kalender)",
+          "nilai": 13050000
+        },
+        {
+          "tgl": "2026-10-08",
+          "uraian": "Fee Rujukan Bidan/Dokter 21–28 Sep",
+          "nilai": 9155000
+        }
+      ]
+    },
+    {
+      "name": "Fasilitas, CS/Laundry, IPSRS & Parkir",
+      "sep": 57325320,
+      "okt": 68372021,
+      "nov": 98144319,
+      "items": [
+        {
+          "tgl": "2026-11-22",
+          "uraian": "Belanja bulanan Cleaning Service Nov",
+          "nilai": 27749925
+        },
+        {
+          "tgl": "2026-10-20",
+          "uraian": "Belanja bulanan CS Oktober",
+          "nilai": 25910725
+        },
+        {
+          "tgl": "2026-11-15",
+          "uraian": "Pembelian & Penarikan Kabel LVMDP–MDP",
+          "nilai": 24878000
+        }
+      ]
+    }
+  ],
+  "farmasi_top_invs": [
+    {
+      "tgl": "2026-11-21",
+      "uraian": "MBS - Faktur CD261208147",
+      "nilai": 231987000
+    },
+    {
+      "tgl": "2026-10-02",
+      "uraian": "MBS - Faktur CD261048926",
+      "nilai": 178167000
+    },
+    {
+      "tgl": "2026-11-22",
+      "uraian": "MBS - Faktur CD261382933",
+      "nilai": 117570300
+    },
+    {
+      "tgl": "2026-10-01",
+      "uraian": "ENSEVAL - Faktur 126120115",
+      "nilai": 109687400
+    }
+  ],
+  "ap_buckets": [
+    {
+      "key": "cur",
+      "label": "Belum Jatuh Tempo",
+      "color": "#1E3A8A",
+      "total": 1397392328,
+      "inv_cnt": 248,
+      "vendor_cnt": 27,
+      "vendors": [
+        {
+          "name": "BSP",
+          "cnt": 40,
+          "total": 271336017
+        },
+        {
+          "name": "MPI",
+          "cnt": 51,
+          "total": 205516953
+        },
+        {
+          "name": "MBS",
+          "cnt": 7,
+          "total": 189329550
+        },
+        {
+          "name": "APL",
+          "cnt": 14,
+          "total": 131008625
+        },
+        {
+          "name": "KALISTA",
+          "cnt": 5,
+          "total": 126504000
+        },
+        {
+          "name": "LAIN-LAIN",
+          "cnt": 12,
+          "total": 79813096
+        }
+      ],
+      "invs": [
+        {
+          "vendor": "MBS",
+          "no": "CD261382933",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 117570300
+        },
+        {
+          "vendor": "KALISTA",
+          "no": "49082/BDG",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 43210500
+        },
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/202611/10848",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 42849000
+        },
+        {
+          "vendor": "MPI",
+          "no": "133826021184",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 40369150
+        },
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/202611/10842",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 39868300
+        },
+        {
+          "vendor": "KALISTA",
+          "no": "40980",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 37039500
+        },
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/202611/05175",
+          "jt": "2026-12-11",
+          "od": -11,
+          "saldo": 34331200
+        },
+        {
+          "vendor": "LAIN-LAIN",
+          "no": "INV-661/FGI/XI/2026",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 33856000
+        }
+      ]
+    },
+    {
+      "key": "d30",
+      "label": "Lewat JT 1–30 Hari",
+      "color": "#0EA5E9",
+      "total": 269509890,
+      "inv_cnt": 53,
+      "vendor_cnt": 20,
+      "vendors": [
+        {
+          "name": "BSP",
+          "cnt": 1,
+          "total": 62758500
+        },
+        {
+          "name": "LAIN-LAIN",
+          "cnt": 11,
+          "total": 56043830
+        },
+        {
+          "name": "KALISTA",
+          "cnt": 3,
+          "total": 54996000
+        },
+        {
+          "name": "DIAN LANGGENG PRATAMA",
+          "cnt": 2,
+          "total": 19962000
+        },
+        {
+          "name": "MBS",
+          "cnt": 1,
+          "total": 14856252
+        },
+        {
+          "name": "PARIT PADANG",
+          "cnt": 5,
+          "total": 11972640
+        }
+      ],
+      "invs": [
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/2026/05918",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 62758500
+        },
+        {
+          "vendor": "LAIN-LAIN",
+          "no": "577/TSIM/PHI/2026/PS-055",
+          "jt": "2026-10-31",
+          "od": 30,
+          "saldo": 49561968
+        },
+        {
+          "vendor": "KALISTA",
+          "no": "40985/BDG",
+          "jt": "2026-11-19",
+          "od": 11,
+          "saldo": 25161000
+        },
+        {
+          "vendor": "KALISTA",
+          "no": "35737",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 22560000
+        },
+        {
+          "vendor": "DIAN LANGGENG PRATAMA",
+          "no": "FK2610095",
+          "jt": "2026-11-07",
+          "od": 23,
+          "saldo": 19800000
+        },
+        {
+          "vendor": "MBS",
+          "no": "Faktur Tanpa Nomor",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 14856252
+        },
+        {
+          "vendor": "AAM",
+          "no": "342601133538",
+          "jt": "2026-11-13",
+          "od": 17,
+          "saldo": 7536900
+        },
+        {
+          "vendor": "KALISTA",
+          "no": "35725",
+          "jt": "2026-11-10",
+          "od": 20,
+          "saldo": 7275000
+        }
+      ]
+    },
+    {
+      "key": "d60",
+      "label": "Lewat JT 31–60 Hari",
+      "color": "#F59E0B",
+      "total": 135303883,
+      "inv_cnt": 34,
+      "vendor_cnt": 13,
+      "vendors": [
+        {
+          "name": "BSP",
+          "cnt": 7,
+          "total": 60564250
+        },
+        {
+          "name": "MPI",
+          "cnt": 3,
+          "total": 15681890
+        },
+        {
+          "name": "MBS",
+          "cnt": 1,
+          "total": 14992922
+        },
+        {
+          "name": "DIAN LANGGENG PRATAMA",
+          "cnt": 2,
+          "total": 12324575
+        },
+        {
+          "name": "WIRA",
+          "cnt": 4,
+          "total": 7847368
+        },
+        {
+          "name": "LAIN-LAIN",
+          "cnt": 5,
+          "total": 7375750
+        }
+      ],
+      "invs": [
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/2026/07272",
+          "jt": "2026-10-14",
+          "od": 47,
+          "saldo": 26771600
+        },
+        {
+          "vendor": "BSP",
+          "no": "202609",
+          "jt": "2026-10-23",
+          "od": 38,
+          "saldo": 22006800
+        },
+        {
+          "vendor": "MBS",
+          "no": "CD261065158",
+          "jt": "2026-10-09",
+          "od": 52,
+          "saldo": 14992922
+        },
+        {
+          "vendor": "MPI",
+          "no": "133826017019",
+          "jt": "2026-10-23",
+          "od": 38,
+          "saldo": 14402000
+        },
+        {
+          "vendor": "DIAN LANGGENG PRATAMA",
+          "no": "FK2609076",
+          "jt": "2026-10-07",
+          "od": 54,
+          "saldo": 11900000
+        },
+        {
+          "vendor": "BSP",
+          "no": "0069064",
+          "jt": "2026-10-24",
+          "od": 37,
+          "saldo": 5635000
+        },
+        {
+          "vendor": "LAIN-LAIN",
+          "no": "1026001144",
+          "jt": "2026-10-16",
+          "od": 45,
+          "saldo": 5220000
+        },
+        {
+          "vendor": "WIRA",
+          "no": "WR1022604561",
+          "jt": "2026-10-15",
+          "od": 46,
+          "saldo": 4184239
+        }
+      ]
+    },
+    {
+      "key": "d90",
+      "label": "Lewat JT 61–90 Hari",
+      "color": "#F97316",
+      "total": 17645693,
+      "inv_cnt": 8,
+      "vendor_cnt": 5,
+      "vendors": [
+        {
+          "name": "PARIT PADANG",
+          "cnt": 1,
+          "total": 12966000
+        },
+        {
+          "name": "WIRA",
+          "cnt": 2,
+          "total": 3088162
+        },
+        {
+          "name": "CABS DENTAL",
+          "cnt": 1,
+          "total": 613830
+        },
+        {
+          "name": "AAM",
+          "cnt": 1,
+          "total": 607682
+        },
+        {
+          "name": "LAIN-LAIN",
+          "cnt": 3,
+          "total": 370019
+        }
+      ],
+      "invs": [
+        {
+          "vendor": "PARIT PADANG",
+          "no": "8311271060",
+          "jt": "2026-09-28",
+          "od": 63,
+          "saldo": 12966000
+        },
+        {
+          "vendor": "WIRA",
+          "no": "WR010226042236",
+          "jt": "2026-09-30",
+          "od": 61,
+          "saldo": 1777056
+        },
+        {
+          "vendor": "WIRA",
+          "no": "WR01022B05661",
+          "jt": "2026-09-12",
+          "od": 79,
+          "saldo": 1311106
+        },
+        {
+          "vendor": "CABS DENTAL",
+          "no": "PT2600854",
+          "jt": "2026-09-28",
+          "od": 63,
+          "saldo": 613830
+        },
+        {
+          "vendor": "AAM",
+          "no": "34260109169",
+          "jt": "2026-09-26",
+          "od": 65,
+          "saldo": 607682
+        },
+        {
+          "vendor": "LAIN-LAIN",
+          "no": "REVISI",
+          "jt": "2026-09-04",
+          "od": 87,
+          "saldo": 286909
+        }
+      ]
+    },
+    {
+      "key": "d90p",
+      "label": "Lewat JT >90 Hari",
+      "color": "#E11D48",
+      "total": 9472394,
+      "inv_cnt": 5,
+      "vendor_cnt": 4,
+      "vendors": [
+        {
+          "name": "BSP",
+          "cnt": 1,
+          "total": 4908000
+        },
+        {
+          "name": "MPI",
+          "cnt": 2,
+          "total": 4019600
+        },
+        {
+          "name": "PARIT PADANG",
+          "cnt": 1,
+          "total": 450000
+        },
+        {
+          "name": "LAIN-LAIN",
+          "cnt": 1,
+          "total": 94794
+        }
+      ],
+      "invs": [
+        {
+          "vendor": "BSP",
+          "no": "FKKRW/202611/03265",
+          "jt": "2026-07-12",
+          "od": 141,
+          "saldo": 4908000
+        },
+        {
+          "vendor": "MPI",
+          "no": "133826020406",
+          "jt": "2026-07-12",
+          "od": 141,
+          "saldo": 3215680
+        },
+        {
+          "vendor": "MPI",
+          "no": "133826020405",
+          "jt": "2026-07-12",
+          "od": 141,
+          "saldo": 803920
+        },
+        {
+          "vendor": "PARIT PADANG",
+          "no": "8311274438",
+          "jt": "2026-06-10",
+          "od": 173,
+          "saldo": 450000
+        },
+        {
+          "vendor": "LAIN-LAIN",
+          "no": "KIMIA FARMA 18/11/2026",
+          "jt": "2026-03-12",
+          "od": 263,
+          "saldo": 94794
+        }
+      ]
+    }
+  ],
+  "ar_buckets": [
+    {
+      "key": "d30",
+      "label": "0–30 Hari (Korporasi/Asuransi)",
+      "color": "#1E3A8A",
+      "total": 4368762017,
+      "inv_cnt": 262,
+      "cust_cnt": 93,
+      "customers": [
+        {
+          "name": "PT. SUMI RUBBER INDONESIA",
+          "cnt": 7,
+          "total": 1352992759
+        },
+        {
+          "name": "PT. Fullerton Health Indonesia",
+          "cnt": 4,
+          "total": 319939084
+        },
+        {
+          "name": "BPJS KETENAGAKERJAAN",
+          "cnt": 2,
+          "total": 224655713
+        },
+        {
+          "name": "PT. Hino Motor Manufacturing",
+          "cnt": 5,
+          "total": 189309848
+        },
+        {
+          "name": "ADMEDIKA - AJ ASTRA",
+          "cnt": 3,
+          "total": 186151090
+        },
+        {
+          "name": "GARDA MEDIKA",
+          "cnt": 6,
+          "total": 175893419
+        }
+      ],
+      "invs": [
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "071/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-19",
+          "age": 11,
+          "saldo": 276034019
+        },
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "150/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 272522369
+        },
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "152/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 257194100
+        },
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "151/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 247974594
+        },
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "151/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 231546260
+        },
+        {
+          "cust": "BPJS KETENAGAKERJAAN",
+          "no": "205/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 210633551
+        },
+        {
+          "cust": "PT. Fullerton Health Indonesia",
+          "no": "200/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 138504332
+        },
+        {
+          "cust": "ADMEDIKA - AJ ASTRA",
+          "no": "097/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 115307223
+        }
+      ]
+    },
+    {
+      "key": "d60",
+      "label": "31–60 Hari",
+      "color": "#F59E0B",
+      "total": 992535898,
+      "inv_cnt": 105,
+      "cust_cnt": 56,
+      "customers": [
+        {
+          "name": "PT. SUMI RUBBER INDONESIA",
+          "cnt": 2,
+          "total": 257154269
+        },
+        {
+          "name": "ADMEDIKA - AJ SINARMAS",
+          "cnt": 2,
+          "total": 130108583
+        },
+        {
+          "name": "PJPK SINT CAROLUS",
+          "cnt": 10,
+          "total": 72057272
+        },
+        {
+          "name": "PT. Bekaert Indonesia",
+          "cnt": 2,
+          "total": 61731810
+        },
+        {
+          "name": "PT. Pertamina Bina Medika IHC",
+          "cnt": 2,
+          "total": 57457042
+        },
+        {
+          "name": "ADMEDIKA - PERUM PERURI",
+          "cnt": 4,
+          "total": 55277209
+        }
+      ],
+      "invs": [
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "077/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-20",
+          "age": 41,
+          "saldo": 256779269
+        },
+        {
+          "cust": "ADMEDIKA - AJ SINARMAS",
+          "no": "093/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-24",
+          "age": 37,
+          "saldo": 95979391
+        },
+        {
+          "cust": "PT. Pertamina Bina Medika IHC",
+          "no": "061/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 45921042
+        },
+        {
+          "cust": "PT. Bekaert Indonesia",
+          "no": "052/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 40876785
+        },
+        {
+          "cust": "ADMEDIKA - AJ GENERALI",
+          "no": "037/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 36134955
+        },
+        {
+          "cust": "ADMEDIKA - AJ SINARMAS",
+          "no": "025/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 34129192
+        },
+        {
+          "cust": "PT. Yamaha Indonesia Mfg",
+          "no": "071/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 33577061
+        },
+        {
+          "cust": "PJPK SINT CAROLUS",
+          "no": "066/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 28786105
+        }
+      ]
+    },
+    {
+      "key": "d90",
+      "label": "61–90 Hari",
+      "color": "#E11D48",
+      "total": 1647357165,
+      "inv_cnt": 180,
+      "cust_cnt": 72,
+      "customers": [
+        {
+          "name": "PT. SUMI RUBBER INDONESIA",
+          "cnt": 3,
+          "total": 326989125
+        },
+        {
+          "name": "PJPK SINT CAROLUS",
+          "cnt": 29,
+          "total": 207992765
+        },
+        {
+          "name": "PT. Hino Motor Manufacturing",
+          "cnt": 1,
+          "total": 121836166
+        },
+        {
+          "name": "PT. Fullerton Health Indonesia",
+          "cnt": 2,
+          "total": 93965203
+        },
+        {
+          "name": "ADMEDIKA - PERUM PERURI",
+          "cnt": 6,
+          "total": 86537262
+        },
+        {
+          "name": "PT. Bekaert Indonesia",
+          "cnt": 2,
+          "total": 85049562
+        }
+      ],
+      "invs": [
+        {
+          "cust": "PT. SUMI RUBBER INDONESIA",
+          "no": "185/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 321446597
+        },
+        {
+          "cust": "PT. Hino Motor Manufacturing",
+          "no": "080/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-21",
+          "age": 70,
+          "saldo": 121836166
+        },
+        {
+          "cust": "PT. Fullerton Health Indonesia",
+          "no": "252/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 63036924
+        },
+        {
+          "cust": "PT. Bekaert Indonesia",
+          "no": "220/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 59193532
+        },
+        {
+          "cust": "BPJS KETENAGAKERJAAN",
+          "no": "163/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 58610956
+        },
+        {
+          "cust": "GARDA MEDIKA",
+          "no": "089/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-25",
+          "age": 66,
+          "saldo": 54065565
+        },
+        {
+          "cust": "PT. Pertamina Bina Medika IHC",
+          "no": "062/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-15",
+          "age": 76,
+          "saldo": 47277241
+        },
+        {
+          "cust": "PT. Aica Technowood Indonesia",
+          "no": "253/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 35578975
+        }
+      ]
+    }
+  ],
+  "ap_vendors": [
+    {
+      "name": "BSP",
+      "cnt": 49,
+      "cur": 271336017,
+      "d30": 62758500,
+      "d60": 60564250,
+      "d90": 0,
+      "d90p": 4908000,
+      "total": 399566767,
+      "invs": [
+        {
+          "no": "FKKRW/2026/05918",
+          "tgl": "2026-10-20",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 62758500
+        },
+        {
+          "no": "FKKRW/202611/10848",
+          "tgl": "2026-11-26",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 42849000
+        },
+        {
+          "no": "FKKRW/202611/10842",
+          "tgl": "2026-11-26",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 39868300
+        },
+        {
+          "no": "FKKRW/202611/05175",
+          "tgl": "2026-11-11",
+          "jt": "2026-12-11",
+          "od": -11,
+          "saldo": 34331200
+        },
+        {
+          "no": "FKKRW/2026/07272",
+          "tgl": "2026-10-02",
+          "jt": "2026-10-14",
+          "od": 47,
+          "saldo": 26771600
+        }
+      ]
+    },
+    {
+      "name": "MPI",
+      "cnt": 63,
+      "cur": 205516953,
+      "d30": 6997766,
+      "d60": 15681890,
+      "d90": 0,
+      "d90p": 4019600,
+      "total": 232216209,
+      "invs": [
+        {
+          "no": "133826021184",
+          "tgl": "2026-11-22",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 40369150
+        },
+        {
+          "no": "133826021221",
+          "tgl": "2026-11-22",
+          "jt": "2026-12-21",
+          "od": -21,
+          "saldo": 21431000
+        },
+        {
+          "no": "133826021186",
+          "tgl": "2026-11-22",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 16049446
+        },
+        {
+          "no": "133826017019",
+          "tgl": "2026-11-04",
+          "jt": "2026-10-23",
+          "od": 38,
+          "saldo": 14402000
+        },
+        {
+          "no": "133826020559",
+          "tgl": "2026-11-10",
+          "jt": "2026-12-10",
+          "od": -10,
+          "saldo": 10950000
+        }
+      ]
+    },
+    {
+      "name": "MBS",
+      "cnt": 9,
+      "cur": 189329550,
+      "d30": 14856252,
+      "d60": 14992922,
+      "d90": 0,
+      "d90p": 0,
+      "total": 219178724,
+      "invs": [
+        {
+          "no": "CD261382933",
+          "tgl": "2026-11-22",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 117570300
+        },
+        {
+          "no": "CD261373002",
+          "tgl": "2026-11-24",
+          "jt": "2026-12-18",
+          "od": -18,
+          "saldo": 24167000
+        },
+        {
+          "no": "CD261065158",
+          "tgl": "2026-10-02",
+          "jt": "2026-10-09",
+          "od": 52,
+          "saldo": 14992922
+        },
+        {
+          "no": "Tanpa No Faktur",
+          "tgl": "2026-10-02",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 14856252
+        },
+        {
+          "no": "CD261334806",
+          "tgl": "2026-11-11",
+          "jt": "2026-12-09",
+          "od": -9,
+          "saldo": 12662000
+        }
+      ]
+    },
+    {
+      "name": "KALISTA",
+      "cnt": 9,
+      "cur": 126504000,
+      "d30": 54996000,
+      "d60": 1275000,
+      "d90": 0,
+      "d90p": 0,
+      "total": 182775000,
+      "invs": [
+        {
+          "no": "49082/BDG",
+          "tgl": "2026-11-21",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 43210500
+        },
+        {
+          "no": "40980",
+          "tgl": "2026-11-22",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 37039500
+        },
+        {
+          "no": "40984/BDG",
+          "tgl": "2026-11-21",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 29834000
+        },
+        {
+          "no": "40985/BDG",
+          "tgl": "2026-11-21",
+          "jt": "2026-11-19",
+          "od": 11,
+          "saldo": 25161000
+        },
+        {
+          "no": "35737",
+          "tgl": "2026-10-23",
+          "jt": "2026-11-11",
+          "od": 19,
+          "saldo": 22560000
+        }
+      ]
+    },
+    {
+      "name": "LAIN-LAIN",
+      "cnt": 32,
+      "cur": 79813096,
+      "d30": 56043830,
+      "d60": 7375750,
+      "d90": 370019,
+      "d90p": 94794,
+      "total": 143697489,
+      "invs": [
+        {
+          "no": "577/TSIM/PHI/2026/PS-055",
+          "tgl": "2026-10-30",
+          "jt": "2026-10-31",
+          "od": 30,
+          "saldo": 49561968
+        },
+        {
+          "no": "INV-661/FGI/XI/2026",
+          "tgl": "2026-11-24",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 33856000
+        },
+        {
+          "no": "INV-662/FGI/XI/2026",
+          "tgl": "2026-11-24",
+          "jt": "2026-12-24",
+          "od": -24,
+          "saldo": 15760000
+        },
+        {
+          "no": "592/TSIM/PHI/2026/PS-055",
+          "tgl": "2026-11-18",
+          "jt": "2026-12-18",
+          "od": -18,
+          "saldo": 13017000
+        }
+      ]
+    },
+    {
+      "name": "APL",
+      "cnt": 15,
+      "cur": 131008625,
+      "d30": 0,
+      "d60": 4063496,
+      "d90": 0,
+      "d90p": 0,
+      "total": 135072121,
+      "invs": [
+        {
+          "no": "1222025466",
+          "tgl": "2026-11-28",
+          "jt": "2026-12-08",
+          "od": -8,
+          "saldo": 29948030
+        },
+        {
+          "no": "1222013025",
+          "tgl": "2026-11-11",
+          "jt": "2026-12-11",
+          "od": -11,
+          "saldo": 19245780
+        },
+        {
+          "no": "8222214106",
+          "tgl": "2026-11-04",
+          "jt": "2026-12-03",
+          "od": -3,
+          "saldo": 17113160
+        },
+        {
+          "no": "1222012997",
+          "tgl": "2026-11-11",
+          "jt": "2026-12-11",
+          "od": -11,
+          "saldo": 17113160
+        }
+      ]
+    },
+    {
+      "name": "PARIT PADANG",
+      "cnt": 14,
+      "cur": 57072018,
+      "d30": 11972640,
+      "d60": 847490,
+      "d90": 12966000,
+      "d90p": 450000,
+      "total": 83308148,
+      "invs": [
+        {
+          "no": "8311306114",
+          "tgl": "2026-11-14",
+          "jt": "2026-12-15",
+          "od": -15,
+          "saldo": 22855738
+        },
+        {
+          "no": "8311304027",
+          "tgl": "2026-11-19",
+          "jt": "2028-12-10",
+          "od": -741,
+          "saldo": 16670515
+        },
+        {
+          "no": "8311271060",
+          "tgl": "2026-09-07",
+          "jt": "2026-09-28",
+          "od": 63,
+          "saldo": 12966000
+        },
+        {
+          "no": "8311306873Q",
+          "tgl": "2026-11-26",
+          "jt": "2026-12-17",
+          "od": -17,
+          "saldo": 8927140
+        }
+      ]
+    },
+    {
+      "name": "WIRA",
+      "cnt": 43,
+      "cur": 55411461,
+      "d30": 2471521,
+      "d60": 7847368,
+      "d90": 3088162,
+      "d90p": 0,
+      "total": 68818512,
+      "invs": [
+        {
+          "no": "WR01022605891",
+          "tgl": "2026-11-23",
+          "jt": "2026-12-23",
+          "od": -23,
+          "saldo": 6119543
+        },
+        {
+          "no": "WR01022605642",
+          "tgl": "2026-11-06",
+          "jt": "2026-12-06",
+          "od": -6,
+          "saldo": 5260246
+        },
+        {
+          "no": "WR01022605890",
+          "tgl": "2026-11-23",
+          "jt": "2026-12-23",
+          "od": -23,
+          "saldo": 4792551
+        },
+        {
+          "no": "WR1022604561",
+          "tgl": "2026-09-28",
+          "jt": "2026-10-15",
+          "od": 46,
+          "saldo": 4184239
+        }
+      ]
+    },
+    {
+      "name": "AAM",
+      "cnt": 22,
+      "cur": 50599192,
+      "d30": 8328518,
+      "d60": 0,
+      "d90": 607682,
+      "d90p": 0,
+      "total": 59535392,
+      "invs": [
+        {
+          "no": "34260152032",
+          "tgl": "2026-11-20",
+          "jt": "2026-12-20",
+          "od": -20,
+          "saldo": 14679452
+        },
+        {
+          "no": "342601133538",
+          "tgl": "2026-11-04",
+          "jt": "2026-11-13",
+          "od": 17,
+          "saldo": 7536900
+        },
+        {
+          "no": "34260147009",
+          "tgl": "2026-11-11",
+          "jt": "2026-12-10",
+          "od": -10,
+          "saldo": 6790000
+        }
+      ]
+    },
+    {
+      "name": "AFINDO",
+      "cnt": 9,
+      "cur": 33241568,
+      "d30": 5995228,
+      "d60": 3400604,
+      "d90": 0,
+      "d90p": 0,
+      "total": 42637400,
+      "invs": [
+        {
+          "no": "FO22626",
+          "tgl": "2026-11-24",
+          "jt": "2026-12-23",
+          "od": -23,
+          "saldo": 21002125
+        },
+        {
+          "no": "FO22672",
+          "tgl": "2026-11-28",
+          "jt": "2026-12-28",
+          "od": -28,
+          "saldo": 5295714
+        },
+        {
+          "no": "FO22338",
+          "tgl": "2026-10-24",
+          "jt": "2026-11-06",
+          "od": 24,
+          "saldo": 3991328
+        }
+      ]
+    },
+    {
+      "name": "AMS",
+      "cnt": 12,
+      "cur": 27011000,
+      "d30": 1726382,
+      "d60": 5868650,
+      "d90": 0,
+      "d90p": 0,
+      "total": 34606032,
+      "invs": [
+        {
+          "no": "INVBKS261110245",
+          "tgl": "2026-11-25",
+          "jt": "2026-12-25",
+          "od": -25,
+          "saldo": 18647000
+        },
+        {
+          "no": "INVBKS261106358",
+          "tgl": "2026-11-16",
+          "jt": "2026-12-16",
+          "od": -16,
+          "saldo": 3425000
+        },
+        {
+          "no": "INVBKS5260706106",
+          "tgl": "2026-10-06",
+          "jt": "2026-10-14",
+          "od": 47,
+          "saldo": 2047380
+        }
+      ]
+    },
+    {
+      "name": "DIAN LANGGENG PRATAMA",
+      "cnt": 4,
+      "cur": 0,
+      "d30": 19962000,
+      "d60": 12324575,
+      "d90": 0,
+      "d90p": 0,
+      "total": 32286575,
+      "invs": [
+        {
+          "no": "FK2610095",
+          "tgl": "2026-10-24",
+          "jt": "2026-11-07",
+          "od": 23,
+          "saldo": 19800000
+        },
+        {
+          "no": "FK2609076",
+          "tgl": "2026-09-30",
+          "jt": "2026-10-07",
+          "od": 54,
+          "saldo": 11900000
+        },
+        {
+          "no": "FK2609239",
+          "tgl": "2026-09-16",
+          "jt": "2026-10-16",
+          "od": 45,
+          "saldo": 424575
+        }
+      ]
+    },
+    {
+      "name": "LUCKY MEDICAL INDONESIA",
+      "cnt": 3,
+      "cur": 26144328,
+      "d30": 0,
+      "d60": 0,
+      "d90": 0,
+      "d90p": 0,
+      "total": 26144328,
+      "invs": [
+        {
+          "no": "INV/RS/XI/2026/2923",
+          "tgl": "2026-11-30",
+          "jt": "2026-12-30",
+          "od": -30,
+          "saldo": 19805552
+        },
+        {
+          "no": "INV/RS/XI/2026/2734",
+          "tgl": "2026-11-16",
+          "jt": "2026-12-10",
+          "od": -10,
+          "saldo": 4951388
+        },
+        {
+          "no": "INV/RS/XI/2026/2840",
+          "tgl": "2026-11-19",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 1387388
+        }
+      ]
+    },
+    {
+      "name": "PT. MERAPI UTAMA PHARMA",
+      "cnt": 6,
+      "cur": 24060820,
+      "d30": 0,
+      "d60": 0,
+      "d90": 0,
+      "d90p": 0,
+      "total": 24060820,
+      "invs": [
+        {
+          "no": "260041043673",
+          "tgl": "2026-10-30",
+          "jt": "2026-12-01",
+          "od": -1,
+          "saldo": 9988900
+        },
+        {
+          "no": "04 1456748",
+          "tgl": "2026-11-27",
+          "jt": "2026-12-30",
+          "od": -30,
+          "saldo": 6628260
+        },
+        {
+          "no": "260041044877",
+          "tgl": "2026-11-05",
+          "jt": "2026-12-08",
+          "od": -8,
+          "saldo": 2886480
+        }
+      ]
+    },
+    {
+      "name": "TRI SAPTA JAYA",
+      "cnt": 5,
+      "cur": 22163255,
+      "d30": 0,
+      "d60": 0,
+      "d90": 0,
+      "d90p": 0,
+      "total": 22163255,
+      "invs": [
+        {
+          "no": "12601022007",
+          "tgl": "2026-11-02",
+          "jt": "2026-12-15",
+          "od": -15,
+          "saldo": 15479710
+        },
+        {
+          "no": "12601023773",
+          "tgl": "2026-11-26",
+          "jt": "2027-01-08",
+          "od": -39,
+          "saldo": 2400000
+        },
+        {
+          "no": "12601023370",
+          "tgl": "2026-11-22",
+          "jt": "2027-01-02",
+          "od": -33,
+          "saldo": 2364410
+        }
+      ]
+    },
+    {
+      "name": "Vendor Lainnya (17 vendor)",
+      "cnt": 53,
+      "cur": 98180445,
+      "d30": 23401253,
+      "d60": 1061888,
+      "d90": 613830,
+      "d90p": 0,
+      "total": 123257416,
+      "invs": [
+        {
+          "no": "EKA GEMILANG · 126-PJK/EGM/XI2026",
+          "tgl": "2026-11-21",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 11973300
+        },
+        {
+          "no": "CAKRA JAYA · 3318/INV/26/11/19",
+          "tgl": "2026-11-19",
+          "jt": "2026-12-19",
+          "od": -19,
+          "saldo": 9990000
+        },
+        {
+          "no": "PPI · 3492/SPP/FAR/XI/2026",
+          "tgl": "2026-11-09",
+          "jt": "2026-12-10",
+          "od": -10,
+          "saldo": 9288000
+        }
+      ]
+    }
+  ],
+  "ar_customers": [
+    {
+      "name": "PT.SUMI RUBBER INDONESIA",
+      "cnt": 12,
+      "d30": 1352992759,
+      "d60": 257154269,
+      "d90": 326989125,
+      "total": 1937136153,
+      "invs": [
+        {
+          "no": "185/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 321446597
+        },
+        {
+          "no": "071/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-19",
+          "age": 11,
+          "saldo": 276034019
+        },
+        {
+          "no": "150/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 272522369
+        },
+        {
+          "no": "152/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 257194100
+        },
+        {
+          "no": "077/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-20",
+          "age": 41,
+          "saldo": 256779269
+        }
+      ]
+    },
+    {
+      "name": "PT.Fullerton Health Indonesia",
+      "cnt": 7,
+      "d30": 319939084,
+      "d60": 23463300,
+      "d90": 93965203,
+      "total": 437367587,
+      "invs": [
+        {
+          "no": "200/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 138504332
+        },
+        {
+          "no": "068/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-19",
+          "age": 11,
+          "saldo": 114971913
+        },
+        {
+          "no": "202/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 63496886
+        },
+        {
+          "no": "252/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 63036924
+        }
+      ]
+    },
+    {
+      "name": "PJPK SINT CAROLUS",
+      "cnt": 60,
+      "d30": 122057223,
+      "d60": 72057272,
+      "d90": 207992765,
+      "total": 402107260,
+      "invs": [
+        {
+          "no": "235/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 30421974
+        },
+        {
+          "no": "145/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-25",
+          "age": 66,
+          "saldo": 28808393
+        },
+        {
+          "no": "066/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 28786105
+        },
+        {
+          "no": "196/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 20085445
+        }
+      ]
+    },
+    {
+      "name": "ADMEDIKA-AJ SINARMAS",
+      "cnt": 10,
+      "d30": 170697640,
+      "d60": 130108583,
+      "d90": 55883827,
+      "total": 356690050,
+      "invs": [
+        {
+          "no": "093/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-24",
+          "age": 37,
+          "saldo": 95979391
+        },
+        {
+          "no": "154/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 80065322
+        },
+        {
+          "no": "018/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 35448416
+        },
+        {
+          "no": "025/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 34129192
+        }
+      ]
+    },
+    {
+      "name": "PT.Hino Motor Manufacturing Indonesia",
+      "cnt": 6,
+      "d30": 189309848,
+      "d60": 0,
+      "d90": 121836166,
+      "total": 311146014,
+      "invs": [
+        {
+          "no": "080/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-21",
+          "age": 70,
+          "saldo": 121836166
+        },
+        {
+          "no": "140/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 69592924
+        },
+        {
+          "no": "008/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 63151777
+        }
+      ]
+    },
+    {
+      "name": "BPJS KETENAGAKERJAAN",
+      "cnt": 11,
+      "d30": 224655713,
+      "d60": 1079900,
+      "d90": 60913168,
+      "total": 286648781,
+      "invs": [
+        {
+          "no": "205/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 210633551
+        },
+        {
+          "no": "163/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 58610956
+        },
+        {
+          "no": "202/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 14022162
+        }
+      ]
+    },
+    {
+      "name": "GARDA MEDIKA",
+      "cnt": 14,
+      "d30": 175893419,
+      "d60": 17170652,
+      "d90": 77813660,
+      "total": 270877731,
+      "invs": [
+        {
+          "no": "007/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 72698799
+        },
+        {
+          "no": "089/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-25",
+          "age": 66,
+          "saldo": 54065565
+        },
+        {
+          "no": "073/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-19",
+          "age": 11,
+          "saldo": 41602117
+        },
+        {
+          "no": "074/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-19",
+          "age": 11,
+          "saldo": 40471979
+        }
+      ]
+    },
+    {
+      "name": "ADMEDIKA-ASURANSI JIWA ASTRA",
+      "cnt": 7,
+      "d30": 186151090,
+      "d60": 9408719,
+      "d90": 3174329,
+      "total": 198734138,
+      "invs": [
+        {
+          "no": "097/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 115307223
+        },
+        {
+          "no": "020/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 35964595
+        },
+        {
+          "no": "158/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 34879272
+        }
+      ]
+    },
+    {
+      "name": "PT.PERTAMINA BINA MEDIKA IHC",
+      "cnt": 9,
+      "d30": 61751588,
+      "d60": 57457042,
+      "d90": 75730586,
+      "total": 194939216,
+      "invs": [
+        {
+          "no": "062/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-15",
+          "age": 76,
+          "saldo": 47277241
+        },
+        {
+          "no": "061/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 45921042
+        },
+        {
+          "no": "191/DIR/INV/RSUSMC/G/XII/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 34781702
+        }
+      ]
+    },
+    {
+      "name": "ADMEDIKA-PERUM PERURI",
+      "cnt": 15,
+      "d30": 42705340,
+      "d60": 55277209,
+      "d90": 86537262,
+      "total": 184519811,
+      "invs": [
+        {
+          "no": "043/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 27199696
+        },
+        {
+          "no": "042/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-15",
+          "age": 76,
+          "saldo": 21068474
+        },
+        {
+          "no": "209/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 17260817
+        }
+      ]
+    },
+    {
+      "name": "Bekaert Indonesia, PT",
+      "cnt": 5,
+      "d30": 36455359,
+      "d60": 61731810,
+      "d90": 85049562,
+      "total": 183236731,
+      "invs": [
+        {
+          "no": "220/DIR/INV/RSUSMC/G/IX/2026",
+          "tgl": "2026-09-30",
+          "age": 61,
+          "saldo": 59193532
+        },
+        {
+          "no": "052/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-15",
+          "age": 46,
+          "saldo": 40876785
+        },
+        {
+          "no": "180/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 36455359
+        }
+      ]
+    },
+    {
+      "name": "ADMEDIKA - BKRT",
+      "cnt": 4,
+      "d30": 137499202,
+      "d60": 0,
+      "d90": 0,
+      "total": 137499202,
+      "invs": [
+        {
+          "no": "164/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 64385390
+        },
+        {
+          "no": "027/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 50676763
+        },
+        {
+          "no": "102/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 16340777
+        }
+      ]
+    },
+    {
+      "name": "PT.Central Asia Raya",
+      "cnt": 9,
+      "d30": 74678621,
+      "d60": 23369867,
+      "d90": 35276816,
+      "total": 133325304,
+      "invs": [
+        {
+          "no": "049/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 28119876
+        },
+        {
+          "no": "186/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 24187044
+        },
+        {
+          "no": "119/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-24",
+          "age": 37,
+          "saldo": 22204066
+        }
+      ]
+    },
+    {
+      "name": "MANDIRI INHEALTH",
+      "cnt": 15,
+      "d30": 119465541,
+      "d60": 6443040,
+      "d90": 7351948,
+      "total": 133260529,
+      "invs": [
+        {
+          "no": "198/DIR/INV/RSUSMC/G/X/2026",
+          "tgl": "2026-10-31",
+          "age": 30,
+          "saldo": 32888925
+        },
+        {
+          "no": "065/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-14",
+          "age": 16,
+          "saldo": 24134988
+        },
+        {
+          "no": "137/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 18000024
+        }
+      ]
+    },
+    {
+      "name": "ADMEDIKA-PRUDENTIAL",
+      "cnt": 10,
+      "d30": 114696770,
+      "d60": 2252990,
+      "d90": 7115110,
+      "total": 124064870,
+      "invs": [
+        {
+          "no": "114/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 57509703
+        },
+        {
+          "no": "176/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-30",
+          "age": 0,
+          "saldo": 26846773
+        },
+        {
+          "no": "036/DIR/INV/RSUSMC/G/XII/2026",
+          "tgl": "2026-12-15",
+          "age": 0,
+          "saldo": 11366093
+        }
+      ]
+    },
+    {
+      "name": "Penjamin Lainnya (90 penjamin)",
+      "cnt": 353,
+      "d30": 1039812820,
+      "d60": 275561245,
+      "d90": 401727638,
+      "total": 1717101703,
+      "invs": [
+        {
+          "no": "ASAHIMAS · 076/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 53933771
+        },
+        {
+          "no": "SUNDAY INS · 118/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 43055914
+        },
+        {
+          "no": "ADMEDIKA-BSIN · 101/DIR/INV/RSUSMC/G/XI/2026",
+          "tgl": "2026-11-25",
+          "age": 5,
+          "saldo": 37606104
+        }
+      ]
+    }
+  ]
+}

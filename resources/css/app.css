@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+:root {
+    --canvas: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --navy: #0F172A;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--canvas);
+    color: var(--navy);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px rgba(15, 23, 42, 0.02);
+}
+
+.tab-pill {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab-pill.active {
+    background-color: #0F172A;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.seg-btn {
+    transition: all 0.15s ease;
+}
+
+.seg-btn.active {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.ledger-row {
+    transition: background-color 0.15s ease;
+}
+
+.ledger-row:hover {
+    background-color: #F8FAFC;
+}
+
+.bucket-card {
+    transition: all 0.18s ease;
+}
+
+.bucket-card:hover {
+    border-color: #94A3B8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+input[type="range"] {
+    accent-color: #0F172A;
+    height: 5px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}

@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>San Medical Centre — Financial Executive Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 4.4.3 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS CDN (Client-Side Excel Parser for Full Vendor & Customer List) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --navy: #0F172A;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--canvas);
+      color: var(--navy);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px rgba(15, 23, 42, 0.02);
+    }
+    .tab-pill {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tab-pill.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+    .seg-btn {
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .ledger-row {
+      transition: background-color 0.15s ease;
+    }
+    .ledger-row:hover {
+      background-color: #F8FAFC;
+    }
+    .bucket-card {
+      transition: all 0.18s ease;
+    }
+    .bucket-card:hover {
+      border-color: #94A3B8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    input[type="range"] {
+      accent-color: #0F172A;
+      height: 5px;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- SLEEK STICKY EXECUTIVE TOP BAR                                      -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0 relative overflow-hidden">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-none">San Medical Centre</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-600">SMC</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Financial Executive Dashboard</p>
+        </div>
+      </div>
+
+      <!-- 4 Clean Pill Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" aria-label="Navigasi Dashboard">
+        <button id="tab-btn-lr" onclick="switchTab('lr')" class="tab-pill active px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          Laba Rugi
+        </button>
+        <button id="tab-btn-cf" onclick="switchTab('cf')" class="tab-pill px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          Proyeksi Cashflow
+        </button>
+        <button id="tab-btn-ap" onclick="switchTab('ap')" class="tab-pill px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          Aging Hutang
+        </button>
+        <button id="tab-btn-ar" onclick="switchTab('ar')" class="tab-pill px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          Aging Piutang
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                              -->
+  <!-- =================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: LABA RUGI (DEFAULT INITIAL VIEW)                           -->
+    <!-- ================================================================= -->
+    <section id="view-lr" class="space-y-6">
+      <!-- Top Control Strip -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 w-fit">
+          <button id="lr-p-total" onclick="setLrPeriod('total')" class="seg-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Total 3 Bln</button>
+          <button id="lr-p-sep" onclick="setLrPeriod('sep')" class="seg-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Sep 2026</button>
+          <button id="lr-p-okt" onclick="setLrPeriod('okt')" class="seg-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Okt 2026</button>
+          <button id="lr-p-nov" onclick="setLrPeriod('nov')" class="seg-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Nov 2026</button>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-500 w-fit">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Persediaan = Biaya Langsung &middot; Penyusutan Rp 95,99 jt/thn &middot; Bunga KI 7,50% p.a.</span>
+        </div>
+      </div>
+
+      <!-- 4 Minimalist KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+          <div class="text-xs font-medium text-slate-500">Total Pendapatan</div>
+          <div id="lr-kpi-rev" class="num text-xl sm:text-2xl font-bold text-slate-900 mt-2 tracking-tight">-</div>
+          <div id="lr-kpi-rev-sub" class="num text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-500">Laba Kotor (Gross Profit)</span>
+            <span id="lr-kpi-gp-mgn" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
+          </div>
+          <div id="lr-kpi-gp" class="num text-xl sm:text-2xl font-bold text-slate-900 mt-2 tracking-tight">-</div>
+          <div class="text-xs text-slate-400 mt-1.5">Setelah Farmasi &amp; COGS Medis</div>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-500">Laba Operasi (EBIT)</span>
+            <span id="lr-kpi-ebit-mgn" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800">-</span>
+          </div>
+          <div id="lr-kpi-ebit" class="num text-xl sm:text-2xl font-bold text-slate-900 mt-2 tracking-tight">-</div>
+          <div class="text-xs text-slate-400 mt-1.5">Setelah OPEX &amp; Penyusutan</div>
+        </div>
+        <div class="card p-5 border-t-2 border-t-emerald-600">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-500">Laba Sebelum Pajak (EBT)</span>
+            <span id="lr-kpi-ebt-mgn" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">-</span>
+          </div>
+          <div id="lr-kpi-ebt" class="num text-xl sm:text-2xl font-bold text-emerald-700 mt-2 tracking-tight">-</div>
+          <div class="text-xs text-slate-400 mt-1.5">Setelah Beban Bunga KI BCA</div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Executive Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left (5 cols): Executive Bar Chart -->
+        <div class="card p-6 lg:col-span-5">
+          <div class="mb-5">
+            <h2 class="text-sm font-bold text-slate-900">Performa Profitabilitas Bulanan</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Klik batang bulan untuk rincian Laba Rugi &amp; rekonsiliasi kas</p>
+          </div>
+          <div class="h-80"><canvas id="chart-lr"></canvas></div>
+        </div>
+
+        <!-- Right (7 cols): Sleek Ledger-Style Ringkasan Laporan Laba Rugi -->
+        <div class="card overflow-hidden lg:col-span-7">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Ringkasan Laporan Laba Rugi</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Klik baris akun untuk melihat transaksi riil &amp; rincian sub-pos</p>
+            </div>
+            <span id="lr-ledger-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Total 3 Bln</span>
+          </div>
+          <div id="lr-ledger-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: PROYEKSI CASHFLOW (LINE CHART: PENERIMAAN vs PENGELUARAN)  -->
+    <!-- ================================================================= -->
+    <section id="view-cf" class="hidden space-y-6">
+      <!-- 4 Clean KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Rata-Rata Penerimaan / Bln</span>
+          </div>
+          <div id="cf-kpi-in" class="num text-xl sm:text-2xl font-bold text-emerald-700 mt-2 tracking-tight">-</div>
+          <div id="cf-kpi-in-sub" class="num text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+            <span>Rata-Rata Pengeluaran / Bln</span>
+          </div>
+          <div id="cf-kpi-out" class="num text-xl sm:text-2xl font-bold text-rose-600 mt-2 tracking-tight">-</div>
+          <div id="cf-kpi-out-sub" class="num text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+        <div class="card p-5">
+          <div class="text-xs font-medium text-slate-500">Estimasi Saldo Akhir (<span id="cf-end-label">Mei 2027</span>)</div>
+          <div id="cf-kpi-end" class="num text-xl sm:text-2xl font-bold text-slate-900 mt-2 tracking-tight">-</div>
+          <div class="num text-xs text-slate-400 mt-1.5">Saldo 30 Nov 2026: Rp 1.762.847.028</div>
+        </div>
+        <div class="card p-5">
+          <div class="text-xs font-medium text-slate-500">Ketahanan Kas (Runway)</div>
+          <div id="cf-kpi-runway" class="num text-xl sm:text-2xl font-bold mt-2 tracking-tight">-</div>
+          <div id="cf-kpi-runway-sub" class="text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+      </div>
+
+      <!-- Compact Refined Simulator Card -->
+      <div class="card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Simulasi Asumsi Proyeksi</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Berbasis rata-rata aktual Sep–Nov 2026 &middot; Biaya variabel PBF &amp; COGS ikut bergerak proporsional</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Mode Angsuran KI -->
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
+              <button id="cf-ki-flat" onclick="setCfKiMode('flat')" class="seg-btn active px-3 py-1.5 rounded-lg font-semibold text-slate-600 cursor-pointer">Okt–Des Sama (Rp 793,8 jt)</button>
+              <button id="cf-ki-exact" onclick="setCfKiMode('exact')" class="seg-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 cursor-pointer">Jadwal Exact BCA</button>
+            </div>
+            <!-- Horizon -->
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
+              <button id="cf-hor-6" onclick="setCfHorizon(6)" class="seg-btn active px-3 py-1.5 rounded-lg font-semibold text-slate-600 cursor-pointer">6 Bln</button>
+              <button id="cf-hor-12" onclick="setCfHorizon(12)" class="seg-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 cursor-pointer">12 Bln</button>
+            </div>
+            <!-- Reset -->
+            <button onclick="resetCfSliders()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Clean Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <label for="sl-vol" class="text-slate-700">Volume &amp; Penerimaan Operasi</label>
+              <span id="lbl-vol" class="num px-2 py-0.5 rounded-md bg-slate-100 text-slate-900">0%</span>
+            </div>
+            <input id="sl-vol" type="range" min="-20" max="40" step="1" value="0" class="w-full mt-2.5 cursor-pointer" oninput="renderCashflow()" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>-20%</span>
+              <span>Impas: +6,2%</span>
+              <span>+40%</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <label for="sl-discr" class="text-slate-700">CAPEX &amp; Transfer PT SSM</label>
+              <span id="lbl-discr" class="num px-2 py-0.5 rounded-md bg-slate-100 text-slate-900">0%</span>
+            </div>
+            <input id="sl-discr" type="range" min="-100" max="50" step="1" value="0" class="w-full mt-2.5 cursor-pointer" oninput="renderCashflow()" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>-100%</span>
+              <span>Impas: -19,5%</span>
+              <span>+50%</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <label for="sl-bpjs" class="text-slate-700">Cair Piutang BPJS Nov (Jan 2027)</label>
+              <span id="lbl-bpjs" class="num px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">0%</span>
+            </div>
+            <input id="sl-bpjs" type="range" min="0" max="100" step="10" value="0" class="w-full mt-2.5 cursor-pointer" oninput="renderCashflow()" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>0%</span>
+              <span>Total Klaim: Rp 4,20 M</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Visual: Sleek Line Chart (Total Penerimaan vs Total Pengeluaran) -->
+      <div class="card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Tren &amp; Proyeksi Arus Kas: Total Penerimaan vs Total Pengeluaran</h2>
+            <p class="text-xs text-slate-400 mt-1">Aktual Sep–Nov 2026 dilanjutkan Proyeksi Des 2026 s.d. akhir horizon &middot; Klik titik bulan mana saja untuk drill-down rincian arus kas &amp; saldo 5 bank</p>
+          </div>
+          <button id="btn-toggle-cf-tbl" onclick="toggleTable('cf')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold text-slate-700 transition cursor-pointer shrink-0 w-fit">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span id="lbl-toggle-cf-tbl">Tampilkan Tabel</span>
+          </button>
+        </div>
+        <div class="h-80 sm:h-96"><canvas id="chart-cf"></canvas></div>
+
+        <!-- Subtle Clickable Month Pills Footer -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold text-slate-400 mr-1">Drill-down bulan:</span>
+          <div id="cf-month-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible Cashflow Table (Hidden by Default) -->
+      <div id="cf-table-panel" class="hidden card overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Tabel Proyeksi Arus Kas Bulanan</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Klik baris bulan mana saja untuk melihat rincian 10 komponen arus kas &amp; 5 rekening bank</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Aktual &amp; Proyeksi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                <th class="py-3 px-4 text-left">Bulan</th>
+                <th class="py-3 px-3">Total Penerimaan</th>
+                <th class="py-3 px-3">Operasional</th>
+                <th class="py-3 px-3">Bunga KI</th>
+                <th class="py-3 px-3">Pokok KI</th>
+                <th class="py-3 px-3">CAPEX &amp; PT SSM</th>
+                <th class="py-3 px-3">Total Pengeluaran</th>
+                <th class="py-3 px-3">Arus Kas Bersih</th>
+                <th class="py-3 px-4">Saldo Kas Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="cf-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: AGING HUTANG (STANDARD PIE CHART + TOGGLEABLE TABLE)       -->
+    <!-- ================================================================= -->
+    <section id="view-ap" class="hidden space-y-6">
+      <!-- 3 Clean KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <div class="text-xs font-medium text-slate-500">Total Hutang Terbuka (30 Nov 2026)</div>
+          <div id="ap-kpi-total" class="num text-2xl font-bold text-slate-900 mt-2 tracking-tight">Rp 1.829.324.188</div>
+          <div id="ap-kpi-total-sub" class="text-xs text-slate-400 mt-1.5">348 faktur &middot; 32 vendor aktif</div>
+        </div>
+        <div class="card p-5 border-t-2 border-t-blue-900">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Belum Jatuh Tempo (Current)</span>
+            <span id="ap-kpi-cur-pct" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-900">76,4%</span>
+          </div>
+          <div id="ap-kpi-cur" class="num text-2xl font-bold text-blue-950 mt-2 tracking-tight">Rp 1.397.392.328</div>
+          <div id="ap-kpi-cur-sub" class="text-xs text-slate-400 mt-1.5">248 faktur &middot; 27 vendor</div>
+        </div>
+        <div class="card p-5 border-t-2 border-t-rose-600">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Lewat Jatuh Tempo (Overdue)</span>
+            <span id="ap-kpi-od-pct" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">23,6%</span>
+          </div>
+          <div id="ap-kpi-od" class="num text-2xl font-bold text-rose-600 mt-2 tracking-tight">Rp 431.931.860</div>
+          <div id="ap-kpi-od-sub" class="text-xs text-slate-400 mt-1.5">100 faktur melewati jatuh tempo</div>
+        </div>
+      </div>
+
+      <!-- Spacious 2-Column Main Card: Standard Pie Chart + Clickable Bucket Cards -->
+      <div class="card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Distribusi Umur Hutang Usaha (AP Aging)</h2>
+            <p class="text-xs text-slate-400 mt-1">Klik potongan grafik pie atau kartu kategori di sebelah kanan untuk melihat Top Vendor &amp; daftar faktur</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="triggerExcelUpload()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-900 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Muat Semua Vendor (Excel)</span>
+            </button>
+            <button id="btn-reset-ap-excel" onclick="resetExcelAging()" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition cursor-pointer">
+              Reset
+            </button>
+            <button id="btn-toggle-ap-tbl" onclick="toggleTable('ap')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold text-slate-700 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="lbl-toggle-ap-tbl">Tampilkan Tabel</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 flex items-center justify-center">
+            <div class="w-full max-w-md h-80 sm:h-96"><canvas id="chart-ap"></canvas></div>
+          </div>
+          <div id="ap-bucket-cards" class="lg:col-span-6 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible AP Vendor Table (Hidden by Default) -->
+      <div id="ap-table-panel" class="hidden card overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Daftar Aging Hutang per Vendor (30 Nov 2026)</h3>
+              <span id="ap-data-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Ringkasan 15 Besar + Lainnya (Upload Excel utk 32 Vendor)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Klik baris vendor untuk drill-down faktur &middot; Klik judul kolom untuk mengurutkan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ap-bucket-filter" onchange="renderApTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-slate-400 cursor-pointer">
+              <option value="all">Semua Kategori</option>
+              <option value="cur">Belum Jatuh Tempo</option>
+              <option value="d30">Lewat 1–30 Hari</option>
+              <option value="d60">Lewat 31–60 Hari</option>
+              <option value="d90">Lewat 61–90 Hari</option>
+              <option value="d90p">Lewat &gt;90 Hari</option>
+            </select>
+            <input id="ap-search" type="text" oninput="renderApTable()" placeholder="Cari nama vendor..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-slate-400 w-full sm:w-52" />
+            <button onclick="exportAgingCsv('ap')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold select-none">
+                <th onclick="sortApTable('name')" class="py-3 px-4 text-left cursor-pointer hover:text-slate-900">Vendor &#8597;</th>
+                <th onclick="sortApTable('cnt')" class="py-3 px-3 text-center cursor-pointer hover:text-slate-900">Faktur &#8597;</th>
+                <th onclick="sortApTable('cur')" class="py-3 px-3 cursor-pointer hover:text-slate-900">Belum JT &#8597;</th>
+                <th onclick="sortApTable('d30')" class="py-3 px-3 cursor-pointer hover:text-slate-900">1–30 Hr &#8597;</th>
+                <th onclick="sortApTable('d60')" class="py-3 px-3 cursor-pointer hover:text-slate-900">31–60 Hr &#8597;</th>
+                <th onclick="sortApTable('d90')" class="py-3 px-3 cursor-pointer hover:text-slate-900">61–90 Hr &#8597;</th>
+                <th onclick="sortApTable('d90p')" class="py-3 px-3 cursor-pointer hover:text-slate-900">&gt;90 Hr &#8597;</th>
+                <th onclick="sortApTable('total')" class="py-3 px-4 cursor-pointer hover:text-slate-900">Total Hutang &#8597;</th>
+              </tr>
+            </thead>
+            <tbody id="ap-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: AGING PIUTANG (STANDARD PIE CHART + TOGGLEABLE TABLE)      -->
+    <!-- ================================================================= -->
+    <section id="view-ar" class="hidden space-y-6">
+      <!-- Top Control Strip with BPJS Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Distribusi Umur Piutang Usaha (AR Aging)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Posisi per 30 November 2026 &middot; Umur dihitung sejak tanggal terbit invoice</p>
+        </div>
+        <label class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs cursor-pointer select-none w-fit">
+          <input id="ar-bpjs-toggle" type="checkbox" checked onchange="renderAr()" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+          <span class="text-xs font-semibold text-slate-700">Sertakan Klaim BPJS Kesehatan Nov 2026 <span class="text-emerald-700">(+Rp 4,20 M)</span></span>
+        </label>
+      </div>
+
+      <!-- 3 Clean KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <div class="text-xs font-medium text-slate-500">Total Piutang Terbuka (30 Nov 2026)</div>
+          <div id="ar-kpi-total" class="num text-2xl font-bold text-slate-900 mt-2 tracking-tight">-</div>
+          <div id="ar-kpi-total-sub" class="text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+        <div class="card p-5 border-t-2 border-t-emerald-600">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Lancar (0–30 Hari)</span>
+            <span id="ar-kpi-cur-pct" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">-</span>
+          </div>
+          <div id="ar-kpi-cur" class="num text-2xl font-bold text-emerald-700 mt-2 tracking-tight">-</div>
+          <div id="ar-kpi-cur-sub" class="text-xs text-slate-400 mt-1.5">-</div>
+        </div>
+        <div class="card p-5 border-t-2 border-t-rose-600">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Piutang &gt;30 Hari (31–90 Hari)</span>
+            <span id="ar-kpi-od-pct" class="num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">-</span>
+          </div>
+          <div id="ar-kpi-od" class="num text-2xl font-bold text-rose-600 mt-2 tracking-tight">Rp 2.639.893.063</div>
+          <div id="ar-kpi-od-sub" class="text-xs text-slate-400 mt-1.5">285 invoice &middot; Prioritas penagihan</div>
+        </div>
+      </div>
+
+      <!-- Spacious 2-Column Main Card: Standard Pie Chart + Clickable Bucket Cards -->
+      <div class="card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Komposisi Piutang per Kategori Umur</h3>
+            <p class="text-xs text-slate-400 mt-1">Klik potongan grafik pie atau kartu kategori di sebelah kanan untuk melihat Top Penjamin &amp; daftar invoice</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="triggerExcelUpload()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Muat Semua Customer (Excel)</span>
+            </button>
+            <button id="btn-reset-ar-excel" onclick="resetExcelAging()" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition cursor-pointer">
+              Reset
+            </button>
+            <button id="btn-toggle-ar-tbl" onclick="toggleTable('ar')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold text-slate-700 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="lbl-toggle-ar-tbl">Tampilkan Tabel</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 flex items-center justify-center">
+            <div class="w-full max-w-md h-80 sm:h-96"><canvas id="chart-ar"></canvas></div>
+          </div>
+          <div id="ar-bucket-cards" class="lg:col-span-6 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible AR Customer Table (Hidden by Default) -->
+      <div id="ar-table-panel" class="hidden card overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Daftar Aging Piutang per Penjamin / Asuransi (30 Nov 2026)</h3>
+              <span id="ar-data-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Ringkasan 15 Besar + Lainnya (Upload Excel utk 105 Penjamin)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Klik baris penjamin untuk drill-down invoice &middot; Klik judul kolom untuk mengurutkan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ar-bucket-filter" onchange="renderArTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-slate-400 cursor-pointer">
+              <option value="all">Semua Kategori</option>
+              <option value="d30">0–30 Hari</option>
+              <option value="d60">31–60 Hari</option>
+              <option value="d90">61–90 Hari</option>
+            </select>
+            <input id="ar-search" type="text" oninput="renderArTable()" placeholder="Cari nama penjamin / asuransi..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-slate-400 w-full sm:w-56" />
+            <button onclick="exportAgingCsv('ar')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold select-none">
+                <th onclick="sortArTable('name')" class="py-3 px-4 text-left cursor-pointer hover:text-slate-900">Penjamin / Asuransi &#8597;</th>
+                <th onclick="sortArTable('cnt')" class="py-3 px-3 text-center cursor-pointer hover:text-slate-900">Inv &#8597;</th>
+                <th onclick="sortArTable('d30')" class="py-3 px-3 cursor-pointer hover:text-slate-900">0–30 Hari &#8597;</th>
+                <th onclick="sortArTable('d60')" class="py-3 px-3 cursor-pointer hover:text-slate-900">31–60 Hari &#8597;</th>
+                <th onclick="sortArTable('d90')" class="py-3 px-3 cursor-pointer hover:text-slate-900">61–90 Hari &#8597;</th>
+                <th onclick="sortArTable('total')" class="py-3 px-4 cursor-pointer hover:text-slate-900">Total Piutang &#8597;</th>
+              </tr>
+            </thead>
+            <tbody id="ar-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Excel File Input & Non-Blocking Toast Notification -->
+  <input id="excel-file-input" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)" />
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-medium transition-all"></div>
+
+  <!-- SUBTLE EXECUTIVE FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200/70 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-2">
+    <span>&copy; 2026 San Medical Centre &middot; Executive Financial Suite</span>
+    <span>Data terrekonsiliasi periode September – November 2026</span>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- UNIVERSAL SLIDE-OVER DETAIL DRAWER (max-w-2xl)                      -->
+  <!-- =================================================================== -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-xs transition-opacity"></div>
+  <aside id="detail-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    <div class="px-6 py-5 border-b border-slate-200 flex items-start justify-between gap-4 bg-white">
+      <div>
+        <div id="drawer-kicker" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rincian</div>
+        <h3 id="drawer-title" class="text-lg font-bold text-slate-900 mt-0.5 leading-snug">-</h3>
+        <p id="drawer-subtitle" class="text-xs text-slate-500 mt-1">-</p>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup Panel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="p-6 overflow-y-auto flex-1 space-y-5 bg-slate-50/70"></div>
+    <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between text-xs text-slate-400">
+      <span>Tekan <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">ESC</kbd> untuk menutup</span>
+      <button onclick="closeDrawer()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition cursor-pointer">Tutup</button>
+    </div>
+  </aside>
+
+<script>
+// ============================================================================
+// 1. EXACT FACTUAL EMBEDDED DATASET — SAN MEDICAL CENTRE
+// ============================================================================
+const DATA = {
+  opening_aug31: 2464381746.0,
+  closing_nov30: 1762847028.01,
+  depr_annual: 95992074.0,
+  depr_monthly: 7999339.5,
+  bpjs_nov_receivable: 4196177820.0,
+  ap_vendor_total_count: 32,
+  ar_cust_total_count: 105,
+  ki_meta: {
+    plafon_total: 48400000000.0,
+    sisa_pokok_nov30: 46003951890.03,
+    pokok_bulanan: 500042955.33,
+    pokok_t1: 104166666.67,
+    pokok_t2_each: 98969072.16
+  },
+  bank_balances: [
+    { bank: "BCA", aug31: 2052341603.0, sep30: 1678930802.9, okt31: 1171171362.79, nov30: 1097043772.01 },
+    { bank: "BRI", aug31: 95759114.0, sep30: 200932780.0, okt31: 100163486.0, nov30: 278967074.0 },
+    { bank: "BNI", aug31: 133336867.0, sep30: 329240295.0, okt31: 331584812.0, nov30: 141501376.0 },
+    { bank: "MANDIRI", aug31: 127882862.0, sep30: 126850931.0, okt31: 256841566.0, nov30: 137553167.0 },
+    { bank: "KAS", aug31: 55061300.0, sep30: 669113717.0, okt31: 545137044.0, nov30: 107781639.0 }
+  ],
+  historical_monthly: [
+    {
+      key: "sep", month: "Sep 2026", short: "Sep 26", bankKey: "sep30",
+      rev_rj: 3050284192.0, rev_ri: 5113465177.0, rev_nonmed: 63586278.32, revenue: 8227335647.32,
+      farmasi_exp: 1688845561.0, cogs_non_pbf: 1400539473.0, gross_profit: 5137950613.32, opex: 1601077650.06,
+      ebitda: 3536872963.26, depreciation: 7999339.5, ebit: 3528873623.76, ki_bunga: 306797189.67, ki_pokok: 500042955.33, ebt: 3222076434.09,
+      cash_in: 6883739391.95, out_pbf: 1543215612.0, out_cogs: 1409322843.0, out_opex: 1635331988.05, out_pajak: 201799576.0,
+      capex: 402596000.0, ki_bank: 806840145.0, pt_ssm: 343946448.0, cash_out: 6343052612.05, net_cash: 540686779.9, ending_cash: 3005068525.9
+    },
+    {
+      key: "okt", month: "Okt 2026", short: "Okt 26", bankKey: "okt31",
+      rev_rj: 2623175779.0, rev_ri: 4104502962.0, rev_nonmed: 20938731.39, revenue: 6748617472.39,
+      farmasi_exp: 2431020897.0, cogs_non_pbf: 1722736549.0, gross_profit: 2594860026.39, opex: 1823435308.68,
+      ebitda: 771424717.71, depreciation: 7999339.5, ebit: 763425378.21, ki_bunga: 293775235.67, ki_pokok: 500042955.33, ebt: 469650142.54,
+      cash_in: 7780997083.57, out_pbf: 2483596363.0, out_cogs: 1747660394.0, out_opex: 1862788303.68, out_pajak: 180967983.0,
+      capex: 909170650.0, ki_bank: 793818191.0, pt_ssm: 403168354.0, cash_out: 8381170238.68, net_cash: -600173155.11, ending_cash: 2404898270.79
+    },
+    {
+      key: "nov", month: "Nov 2026", short: "Nov 26", bankKey: "nov30",
+      rev_rj: 2508912680.0, rev_ri: 6485820270.0, rev_nonmed: 42151962.01, revenue: 9036884912.01,
+      farmasi_exp: 1749448527.0, cogs_non_pbf: 1505396528.0, gross_profit: 5782039857.01, opex: 1788492928.0,
+      ebitda: 3993546929.01, depreciation: 7999339.5, ebit: 3985547589.51, ki_bunga: 300338299.67, ki_pokok: 500042955.33, ebt: 3685209289.84,
+      cash_in: 7073964160.94, out_pbf: 1837708343.0, out_cogs: 1437364669.0, out_opex: 1906617564.72, out_pajak: 199478587.0,
+      capex: 948970985.0, ki_bank: 800381255.0, pt_ssm: 585494000.0, cash_out: 7716015403.72, net_cash: -642051242.78, ending_cash: 1762847028.01
+    }
+  ],
+  monthly_avg_cashflow: {
+    in_ops: 7246233545.49,
+    var_pbf: 1954840106.0,
+    var_cogs: 1531449302.0,
+    fix_opex: 1801579285.48,
+    fix_pajak: 194082048.67,
+    ki_pokok: 500042955.33,
+    ki_bunga_okt_flat: 293775235.67,
+    ki_total_okt_flat: 793818191.0,
+    discr_capex: 753579211.67,
+    discr_ssm: 444202934.0
+  },
+  ki_proj_12m: [
+    { month: "Des 2026", short: "Des 26", days: 30, pokok: 500042955.33, bunga_exact: 287524699.31, bunga_flat: 293775235.67, bunga_t1: 59895833.33, bunga_t2_each: 56907216.49, sisa_pokok: 45503908934.71 },
+    { month: "Jan 2027", short: "Jan 27", days: 31, pokok: 500042955.33, bunga_exact: 293879411.87, bunga_flat: 293879411.87, bunga_t1: 61219618.06, bunga_t2_each: 58164948.45, sisa_pokok: 45003865979.38 },
+    { month: "Feb 2027", short: "Feb 27", days: 31, pokok: 500042955.33, bunga_exact: 290649967.78, bunga_flat: 290649967.78, bunga_t1: 60546875.00, bunga_t2_each: 57525773.20, sisa_pokok: 44503823024.06 },
+    { month: "Mar 2027", short: "Mar 27", days: 28, pokok: 500042955.33, bunga_exact: 259605634.31, bunga_flat: 259605634.31, bunga_t1: 54079861.11, bunga_t2_each: 51381443.30, sisa_pokok: 44003780068.73 },
+    { month: "Apr 2027", short: "Apr 27", days: 31, pokok: 500042955.33, bunga_exact: 284191079.61, bunga_flat: 284191079.61, bunga_t1: 59201388.89, bunga_t2_each: 56247422.68, sisa_pokok: 43503737113.40 },
+    { month: "Mei 2027", short: "Mei 27", days: 30, pokok: 500042955.33, bunga_exact: 271898356.96, bunga_flat: 271898356.96, bunga_t1: 56640625.00, bunga_t2_each: 53814432.99, sisa_pokok: 43003694158.08 },
+    { month: "Jun 2027", short: "Jun 27", days: 31, pokok: 500042955.33, bunga_exact: 277732191.44, bunga_flat: 277732191.44, bunga_t1: 57855902.78, bunga_t2_each: 54969072.16, sisa_pokok: 42503651202.75 },
+    { month: "Jul 2027", short: "Jul 27", days: 30, pokok: 500042955.33, bunga_exact: 265647820.02, bunga_flat: 265647820.02, bunga_t1: 55338541.67, bunga_t2_each: 52577319.59, sisa_pokok: 42003608247.42 },
+    { month: "Ags 2027", short: "Ags 27", days: 31, pokok: 500042955.33, bunga_exact: 271273303.26, bunga_flat: 271273303.26, bunga_t1: 56510416.67, bunga_t2_each: 53690721.65, sisa_pokok: 41503565292.10 },
+    { month: "Sep 2027", short: "Sep 27", days: 31, pokok: 500042955.33, bunga_exact: 268043859.18, bunga_flat: 268043859.18, bunga_t1: 55837673.61, bunga_t2_each: 53051546.39, sisa_pokok: 41003522336.77 },
+    { month: "Okt 2027", short: "Okt 27", days: 30, pokok: 500042955.33, bunga_exact: 256272014.60, bunga_flat: 256272014.60, bunga_t1: 53385416.67, bunga_t2_each: 50721649.48, sisa_pokok: 40503479381.44 },
+    { month: "Nov 2027", short: "Nov 27", days: 31, pokok: 500042955.33, bunga_exact: 261584971.01, bunga_flat: 261584971.01, bunga_t1: 54492187.50, bunga_t2_each: 51773195.88, sisa_pokok: 40003436426.12 }
+  ],
+  pnl_cogs_sub: [
+    { name: "Jasa Medis Dokter", sep: 1103207076, okt: 1242788781, nov: 1157391832, items: [{ tgl: "2026-10-05", uraian: "Jasmed Dokter Bulan September 2026", nilai: 1242788781 }, { tgl: "2026-11-05", uraian: "Jasmed Dokter Bulan Oktober 2026", nilai: 1157391832 }, { tgl: "2026-09-05", uraian: "Jasmed Dokter Bulan Agustus 2026", nilai: 1103207076 }] },
+    { name: "Gizi / Makan Pasien", sep: 134690839, okt: 175000405, nov: 125523453, items: [{ tgl: "2026-10-25", uraian: "Belanja bulanan gizi Oktober", nilai: 41823304 }, { tgl: "2026-10-04", uraian: "Belanja mingguan gizi 28 Sep–04 Okt", nilai: 32782300 }, { tgl: "2026-11-22", uraian: "Belanja bulanan Gizi November 2026", nilai: 32186974 }] },
+    { name: "BHP Medis & Gas Medis", sep: 52049836, okt: 199506015, nov: 131483743, items: [{ tgl: "2026-11-10", uraian: "PT Indomedika Duta Mandiri - Inv 2603265", nilai: 73856750 }, { tgl: "2026-11-10", uraian: "PT Indomedika Duta Mandiri - KSO September", nilai: 46647750 }, { tgl: "2026-10-05", uraian: "PT Indomedika Duta Mandiri - Inv 2602859", nilai: 40607490 }] },
+    { name: "Lab Rujukan & Labu Darah", sep: 59006563, okt: 69130245, nov: 46284145, items: [{ tgl: "2026-10-05", uraian: "PT Prodia Widya Husada - Agustus 2026", nilai: 31142195 }, { tgl: "2026-11-30", uraian: "Labudarah periode November 2026", nilai: 24490000 }, { tgl: "2026-10-17", uraian: "PT Prodia Widya Husada - September 2026", nilai: 23003050 }] },
+    { name: "Limbah B3, Sewa & Servis Alkes", sep: 51585159, okt: 36311103, nov: 44713355, items: [{ tgl: "2026-11-11", uraian: "PT Admiral Blesensa Abadi - Sewa Laser", nilai: 22200000 }, { tgl: "2026-10-20", uraian: "PT Jabar Laju Transindo - September 2026", nilai: 19302609 }, { tgl: "2026-11-27", uraian: "PT Jabar Laju Transindo - Oktober 2026", nilai: 19013355 }] }
+  ],
+  pnl_opex_sub: [
+    { name: "SDM (Gaji, Insentif, BPJS, Seragam)", sep: 1255070253, okt: 1318946746, nov: 1361303481, items: [{ tgl: "2026-11-02", uraian: "Gaji Karyawan Bulan Oktober 2026", nilai: 932886011 }, { tgl: "2026-09-01", uraian: "Gaji Karyawan Bulan Agustus 2026", nilai: 907359783 }, { tgl: "2026-10-01", uraian: "Gaji Karyawan Bulan September 2026", nilai: 904318924 }, { tgl: "2026-10-15", uraian: "Insentif Karyawan periode September 2026", nilai: 171578457 }] },
+    { name: "Umum, ATK, Transport & Adm", sep: 100959176.06, okt: 204596790.68, nov: 98799668, items: [{ tgl: "2026-10-02", uraian: "Pembelian 3 pcs PC Lenovo ThinkCentre", nilai: 24720000 }, { tgl: "2026-10-29", uraian: "PT Badhara Afiat - Kalibrasi 49 Unit Alkes", nilai: 18562934 }, { tgl: "2026-11-05", uraian: "Mitra Medika - Instalasi Gas Medis NICU", nilai: 15000000 }] },
+    { name: "Utilitas (Listrik, Internet, Telp, PDAM)", sep: 114119972, okt: 131319455, nov: 142602393, items: [{ tgl: "2026-11-10", uraian: "Tagihan Listrik PLN kWh Baru (Nov)", nilai: 67027000 }, { tgl: "2026-10-08", uraian: "Tagihan Listrik PLN kWh Baru (Okt)", nilai: 65945920 }, { tgl: "2026-09-08", uraian: "Tagihan Listrik PLN kWh Baru (Sep)", nilai: 55612480 }] },
+    { name: "Marketing, Humas & Percetakan", sep: 73602929, okt: 100200296, nov: 87643067, items: [{ tgl: "2026-10-27", uraian: "Sponsor Hari Kesehatan Nasional ke-62", nilai: 18650000 }, { tgl: "2026-11-27", uraian: "Kreasi Utama - Invoice 20277 (Kalender)", nilai: 13050000 }, { tgl: "2026-10-08", uraian: "Fee Rujukan Bidan/Dokter 21–28 Sep", nilai: 9155000 }] },
+    { name: "Fasilitas, CS/Laundry, IPSRS & Parkir", sep: 57325320, okt: 68372021, nov: 98144319, items: [{ tgl: "2026-11-22", uraian: "Belanja bulanan Cleaning Service Nov", nilai: 27749925 }, { tgl: "2026-10-20", uraian: "Belanja bulanan CS Oktober", nilai: 25910725 }, { tgl: "2026-11-15", uraian: "Pembelian & Penarikan Kabel LVMDP–MDP", nilai: 24878000 }] }
+  ],
+  farmasi_top_invs: [
+    { tgl: "2026-11-21", uraian: "MBS - Faktur CD261208147", nilai: 231987000 },
+    { tgl: "2026-10-02", uraian: "MBS - Faktur CD261048926", nilai: 178167000 },
+    { tgl: "2026-11-22", uraian: "MBS - Faktur CD261382933", nilai: 117570300 },
+    { tgl: "2026-10-01", uraian: "ENSEVAL - Faktur 126120115", nilai: 109687400 }
+  ],
+  ap_buckets: [
+    { key: "cur", label: "Belum Jatuh Tempo", color: "#1E3A8A", total: 1397392328, inv_cnt: 248, vendor_cnt: 27, vendors: [{ name: "BSP", cnt: 40, total: 271336017 }, { name: "MPI", cnt: 51, total: 205516953 }, { name: "MBS", cnt: 7, total: 189329550 }, { name: "APL", cnt: 14, total: 131008625 }, { name: "KALISTA", cnt: 5, total: 126504000 }, { name: "LAIN-LAIN", cnt: 12, total: 79813096 }], invs: [{ vendor: "MBS", no: "CD261382933", jt: "2026-12-20", od: -20, saldo: 117570300 }, { vendor: "KALISTA", no: "49082/BDG", jt: "2026-12-19", od: -19, saldo: 43210500 }, { vendor: "BSP", no: "FKKRW/202611/10848", jt: "2026-12-24", od: -24, saldo: 42849000 }, { vendor: "MPI", no: "133826021184", jt: "2026-12-20", od: -20, saldo: 40369150 }, { vendor: "BSP", no: "FKKRW/202611/10842", jt: "2026-12-24", od: -24, saldo: 39868300 }, { vendor: "KALISTA", no: "40980", jt: "2026-12-20", od: -20, saldo: 37039500 }, { vendor: "BSP", no: "FKKRW/202611/05175", jt: "2026-12-11", od: -11, saldo: 34331200 }, { vendor: "LAIN-LAIN", no: "INV-661/FGI/XI/2026", jt: "2026-12-24", od: -24, saldo: 33856000 }] },
+    { key: "d30", label: "Lewat JT 1–30 Hari", color: "#0EA5E9", total: 269509890, inv_cnt: 53, vendor_cnt: 20, vendors: [{ name: "BSP", cnt: 1, total: 62758500 }, { name: "LAIN-LAIN", cnt: 11, total: 56043830 }, { name: "KALISTA", cnt: 3, total: 54996000 }, { name: "DIAN LANGGENG PRATAMA", cnt: 2, total: 19962000 }, { name: "MBS", cnt: 1, total: 14856252 }, { name: "PARIT PADANG", cnt: 5, total: 11972640 }], invs: [{ vendor: "BSP", no: "FKKRW/2026/05918", jt: "2026-11-11", od: 19, saldo: 62758500 }, { vendor: "LAIN-LAIN", no: "577/TSIM/PHI/2026/PS-055", jt: "2026-10-31", od: 30, saldo: 49561968 }, { vendor: "KALISTA", no: "40985/BDG", jt: "2026-11-19", od: 11, saldo: 25161000 }, { vendor: "KALISTA", no: "35737", jt: "2026-11-11", od: 19, saldo: 22560000 }, { vendor: "DIAN LANGGENG PRATAMA", no: "FK2610095", jt: "2026-11-07", od: 23, saldo: 19800000 }, { vendor: "MBS", no: "Faktur Tanpa Nomor", jt: "2026-11-11", od: 19, saldo: 14856252 }, { vendor: "AAM", no: "342601133538", jt: "2026-11-13", od: 17, saldo: 7536900 }, { vendor: "KALISTA", no: "35725", jt: "2026-11-10", od: 20, saldo: 7275000 }] },
+    { key: "d60", label: "Lewat JT 31–60 Hari", color: "#F59E0B", total: 135303883, inv_cnt: 34, vendor_cnt: 13, vendors: [{ name: "BSP", cnt: 7, total: 60564250 }, { name: "MPI", cnt: 3, total: 15681890 }, { name: "MBS", cnt: 1, total: 14992922 }, { name: "DIAN LANGGENG PRATAMA", cnt: 2, total: 12324575 }, { name: "WIRA", cnt: 4, total: 7847368 }, { name: "LAIN-LAIN", cnt: 5, total: 7375750 }], invs: [{ vendor: "BSP", no: "FKKRW/2026/07272", jt: "2026-10-14", od: 47, saldo: 26771600 }, { vendor: "BSP", no: "202609", jt: "2026-10-23", od: 38, saldo: 22006800 }, { vendor: "MBS", no: "CD261065158", jt: "2026-10-09", od: 52, saldo: 14992922 }, { vendor: "MPI", no: "133826017019", jt: "2026-10-23", od: 38, saldo: 14402000 }, { vendor: "DIAN LANGGENG PRATAMA", no: "FK2609076", jt: "2026-10-07", od: 54, saldo: 11900000 }, { vendor: "BSP", no: "0069064", jt: "2026-10-24", od: 37, saldo: 5635000 }, { vendor: "LAIN-LAIN", no: "1026001144", jt: "2026-10-16", od: 45, saldo: 5220000 }, { vendor: "WIRA", no: "WR1022604561", jt: "2026-10-15", od: 46, saldo: 4184239 }] },
+    { key: "d90", label: "Lewat JT 61–90 Hari", color: "#F97316", total: 17645693, inv_cnt: 8, vendor_cnt: 5, vendors: [{ name: "PARIT PADANG", cnt: 1, total: 12966000 }, { name: "WIRA", cnt: 2, total: 3088162 }, { name: "CABS DENTAL", cnt: 1, total: 613830 }, { name: "AAM", cnt: 1, total: 607682 }, { name: "LAIN-LAIN", cnt: 3, total: 370019 }], invs: [{ vendor: "PARIT PADANG", no: "8311271060", jt: "2026-09-28", od: 63, saldo: 12966000 }, { vendor: "WIRA", no: "WR010226042236", jt: "2026-09-30", od: 61, saldo: 1777056 }, { vendor: "WIRA", no: "WR01022B05661", jt: "2026-09-12", od: 79, saldo: 1311106 }, { vendor: "CABS DENTAL", no: "PT2600854", jt: "2026-09-28", od: 63, saldo: 613830 }, { vendor: "AAM", no: "34260109169", jt: "2026-09-26", od: 65, saldo: 607682 }, { vendor: "LAIN-LAIN", no: "REVISI", jt: "2026-09-04", od: 87, saldo: 286909 }] },
+    { key: "d90p", label: "Lewat JT >90 Hari", color: "#E11D48", total: 9472394, inv_cnt: 5, vendor_cnt: 4, vendors: [{ name: "BSP", cnt: 1, total: 4908000 }, { name: "MPI", cnt: 2, total: 4019600 }, { name: "PARIT PADANG", cnt: 1, total: 450000 }, { name: "LAIN-LAIN", cnt: 1, total: 94794 }], invs: [{ vendor: "BSP", no: "FKKRW/202611/03265", jt: "2026-07-12", od: 141, saldo: 4908000 }, { vendor: "MPI", no: "133826020406", jt: "2026-07-12", od: 141, saldo: 3215680 }, { vendor: "MPI", no: "133826020405", jt: "2026-07-12", od: 141, saldo: 803920 }, { vendor: "PARIT PADANG", no: "8311274438", jt: "2026-06-10", od: 173, saldo: 450000 }, { vendor: "LAIN-LAIN", no: "KIMIA FARMA 18/11/2026", jt: "2026-03-12", od: 263, saldo: 94794 }] }
+  ],
+  ar_buckets: [
+    { key: "d30", label: "0–30 Hari (Korporasi/Asuransi)", color: "#1E3A8A", total: 4368762017, inv_cnt: 262, cust_cnt: 93, customers: [{ name: "PT. SUMI RUBBER INDONESIA", cnt: 7, total: 1352992759 }, { name: "PT. Fullerton Health Indonesia", cnt: 4, total: 319939084 }, { name: "BPJS KETENAGAKERJAAN", cnt: 2, total: 224655713 }, { name: "PT. Hino Motor Manufacturing", cnt: 5, total: 189309848 }, { name: "ADMEDIKA - AJ ASTRA", cnt: 3, total: 186151090 }, { name: "GARDA MEDIKA", cnt: 6, total: 175893419 }], invs: [{ cust: "PT. SUMI RUBBER INDONESIA", no: "071/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-19", age: 11, saldo: 276034019 }, { cust: "PT. SUMI RUBBER INDONESIA", no: "150/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 272522369 }, { cust: "PT. SUMI RUBBER INDONESIA", no: "152/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 257194100 }, { cust: "PT. SUMI RUBBER INDONESIA", no: "151/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 247974594 }, { cust: "PT. SUMI RUBBER INDONESIA", no: "151/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 231546260 }, { cust: "BPJS KETENAGAKERJAAN", no: "205/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 210633551 }, { cust: "PT. Fullerton Health Indonesia", no: "200/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 138504332 }, { cust: "ADMEDIKA - AJ ASTRA", no: "097/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 115307223 }] },
+    { key: "d60", label: "31–60 Hari", color: "#F59E0B", total: 992535898, inv_cnt: 105, cust_cnt: 56, customers: [{ name: "PT. SUMI RUBBER INDONESIA", cnt: 2, total: 257154269 }, { name: "ADMEDIKA - AJ SINARMAS", cnt: 2, total: 130108583 }, { name: "PJPK SINT CAROLUS", cnt: 10, total: 72057272 }, { name: "PT. Bekaert Indonesia", cnt: 2, total: 61731810 }, { name: "PT. Pertamina Bina Medika IHC", cnt: 2, total: 57457042 }, { name: "ADMEDIKA - PERUM PERURI", cnt: 4, total: 55277209 }], invs: [{ cust: "PT. SUMI RUBBER INDONESIA", no: "077/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-20", age: 41, saldo: 256779269 }, { cust: "ADMEDIKA - AJ SINARMAS", no: "093/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-24", age: 37, saldo: 95979391 }, { cust: "PT. Pertamina Bina Medika IHC", no: "061/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 45921042 }, { cust: "PT. Bekaert Indonesia", no: "052/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 40876785 }, { cust: "ADMEDIKA - AJ GENERALI", no: "037/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 36134955 }, { cust: "ADMEDIKA - AJ SINARMAS", no: "025/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 34129192 }, { cust: "PT. Yamaha Indonesia Mfg", no: "071/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 33577061 }, { cust: "PJPK SINT CAROLUS", no: "066/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 28786105 }] },
+    { key: "d90", label: "61–90 Hari", color: "#E11D48", total: 1647357165, inv_cnt: 180, cust_cnt: 72, customers: [{ name: "PT. SUMI RUBBER INDONESIA", cnt: 3, total: 326989125 }, { name: "PJPK SINT CAROLUS", cnt: 29, total: 207992765 }, { name: "PT. Hino Motor Manufacturing", cnt: 1, total: 121836166 }, { name: "PT. Fullerton Health Indonesia", cnt: 2, total: 93965203 }, { name: "ADMEDIKA - PERUM PERURI", cnt: 6, total: 86537262 }, { name: "PT. Bekaert Indonesia", cnt: 2, total: 85049562 }], invs: [{ cust: "PT. SUMI RUBBER INDONESIA", no: "185/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 321446597 }, { cust: "PT. Hino Motor Manufacturing", no: "080/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-21", age: 70, saldo: 121836166 }, { cust: "PT. Fullerton Health Indonesia", no: "252/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 63036924 }, { cust: "PT. Bekaert Indonesia", no: "220/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 59193532 }, { cust: "BPJS KETENAGAKERJAAN", no: "163/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 58610956 }, { cust: "GARDA MEDIKA", no: "089/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-25", age: 66, saldo: 54065565 }, { cust: "PT. Pertamina Bina Medika IHC", no: "062/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-15", age: 76, saldo: 47277241 }, { cust: "PT. Aica Technowood Indonesia", no: "253/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 35578975 }] }
+  ],
+  ap_vendors: [
+    { name: "BSP", cnt: 49, cur: 271336017, d30: 62758500, d60: 60564250, d90: 0, d90p: 4908000, total: 399566767, invs: [{ no: "FKKRW/2026/05918", tgl: "2026-10-20", jt: "2026-11-11", od: 19, saldo: 62758500 }, { no: "FKKRW/202611/10848", tgl: "2026-11-26", jt: "2026-12-24", od: -24, saldo: 42849000 }, { no: "FKKRW/202611/10842", tgl: "2026-11-26", jt: "2026-12-24", od: -24, saldo: 39868300 }, { no: "FKKRW/202611/05175", tgl: "2026-11-11", jt: "2026-12-11", od: -11, saldo: 34331200 }, { no: "FKKRW/2026/07272", tgl: "2026-10-02", jt: "2026-10-14", od: 47, saldo: 26771600 }] },
+    { name: "MPI", cnt: 63, cur: 205516953, d30: 6997766, d60: 15681890, d90: 0, d90p: 4019600, total: 232216209, invs: [{ no: "133826021184", tgl: "2026-11-22", jt: "2026-12-20", od: -20, saldo: 40369150 }, { no: "133826021221", tgl: "2026-11-22", jt: "2026-12-21", od: -21, saldo: 21431000 }, { no: "133826021186", tgl: "2026-11-22", jt: "2026-12-20", od: -20, saldo: 16049446 }, { no: "133826017019", tgl: "2026-11-04", jt: "2026-10-23", od: 38, saldo: 14402000 }, { no: "133826020559", tgl: "2026-11-10", jt: "2026-12-10", od: -10, saldo: 10950000 }] },
+    { name: "MBS", cnt: 9, cur: 189329550, d30: 14856252, d60: 14992922, d90: 0, d90p: 0, total: 219178724, invs: [{ no: "CD261382933", tgl: "2026-11-22", jt: "2026-12-20", od: -20, saldo: 117570300 }, { no: "CD261373002", tgl: "2026-11-24", jt: "2026-12-18", od: -18, saldo: 24167000 }, { no: "CD261065158", tgl: "2026-10-02", jt: "2026-10-09", od: 52, saldo: 14992922 }, { no: "Tanpa No Faktur", tgl: "2026-10-02", jt: "2026-11-11", od: 19, saldo: 14856252 }, { no: "CD261334806", tgl: "2026-11-11", jt: "2026-12-09", od: -9, saldo: 12662000 }] },
+    { name: "KALISTA", cnt: 9, cur: 126504000, d30: 54996000, d60: 1275000, d90: 0, d90p: 0, total: 182775000, invs: [{ no: "49082/BDG", tgl: "2026-11-21", jt: "2026-12-19", od: -19, saldo: 43210500 }, { no: "40980", tgl: "2026-11-22", jt: "2026-12-20", od: -20, saldo: 37039500 }, { no: "40984/BDG", tgl: "2026-11-21", jt: "2026-12-19", od: -19, saldo: 29834000 }, { no: "40985/BDG", tgl: "2026-11-21", jt: "2026-11-19", od: 11, saldo: 25161000 }, { no: "35737", tgl: "2026-10-23", jt: "2026-11-11", od: 19, saldo: 22560000 }] },
+    { name: "LAIN-LAIN", cnt: 32, cur: 79813096, d30: 56043830, d60: 7375750, d90: 370019, d90p: 94794, total: 143697489, invs: [{ no: "577/TSIM/PHI/2026/PS-055", tgl: "2026-10-30", jt: "2026-10-31", od: 30, saldo: 49561968 }, { no: "INV-661/FGI/XI/2026", tgl: "2026-11-24", jt: "2026-12-24", od: -24, saldo: 33856000 }, { no: "INV-662/FGI/XI/2026", tgl: "2026-11-24", jt: "2026-12-24", od: -24, saldo: 15760000 }, { no: "592/TSIM/PHI/2026/PS-055", tgl: "2026-11-18", jt: "2026-12-18", od: -18, saldo: 13017000 }] },
+    { name: "APL", cnt: 15, cur: 131008625, d30: 0, d60: 4063496, d90: 0, d90p: 0, total: 135072121, invs: [{ no: "1222025466", tgl: "2026-11-28", jt: "2026-12-08", od: -8, saldo: 29948030 }, { no: "1222013025", tgl: "2026-11-11", jt: "2026-12-11", od: -11, saldo: 19245780 }, { no: "8222214106", tgl: "2026-11-04", jt: "2026-12-03", od: -3, saldo: 17113160 }, { no: "1222012997", tgl: "2026-11-11", jt: "2026-12-11", od: -11, saldo: 17113160 }] },
+    { name: "PARIT PADANG", cnt: 14, cur: 57072018, d30: 11972640, d60: 847490, d90: 12966000, d90p: 450000, total: 83308148, invs: [{ no: "8311306114", tgl: "2026-11-14", jt: "2026-12-15", od: -15, saldo: 22855738 }, { no: "8311304027", tgl: "2026-11-19", jt: "2028-12-10", od: -741, saldo: 16670515 }, { no: "8311271060", tgl: "2026-09-07", jt: "2026-09-28", od: 63, saldo: 12966000 }, { no: "8311306873Q", tgl: "2026-11-26", jt: "2026-12-17", od: -17, saldo: 8927140 }] },
+    { name: "WIRA", cnt: 43, cur: 55411461, d30: 2471521, d60: 7847368, d90: 3088162, d90p: 0, total: 68818512, invs: [{ no: "WR01022605891", tgl: "2026-11-23", jt: "2026-12-23", od: -23, saldo: 6119543 }, { no: "WR01022605642", tgl: "2026-11-06", jt: "2026-12-06", od: -6, saldo: 5260246 }, { no: "WR01022605890", tgl: "2026-11-23", jt: "2026-12-23", od: -23, saldo: 4792551 }, { no: "WR1022604561", tgl: "2026-09-28", jt: "2026-10-15", od: 46, saldo: 4184239 }] },
+    { name: "AAM", cnt: 22, cur: 50599192, d30: 8328518, d60: 0, d90: 607682, d90p: 0, total: 59535392, invs: [{ no: "34260152032", tgl: "2026-11-20", jt: "2026-12-20", od: -20, saldo: 14679452 }, { no: "342601133538", tgl: "2026-11-04", jt: "2026-11-13", od: 17, saldo: 7536900 }, { no: "34260147009", tgl: "2026-11-11", jt: "2026-12-10", od: -10, saldo: 6790000 }] },
+    { name: "AFINDO", cnt: 9, cur: 33241568, d30: 5995228, d60: 3400604, d90: 0, d90p: 0, total: 42637400, invs: [{ no: "FO22626", tgl: "2026-11-24", jt: "2026-12-23", od: -23, saldo: 21002125 }, { no: "FO22672", tgl: "2026-11-28", jt: "2026-12-28", od: -28, saldo: 5295714 }, { no: "FO22338", tgl: "2026-10-24", jt: "2026-11-06", od: 24, saldo: 3991328 }] },
+    { name: "AMS", cnt: 12, cur: 27011000, d30: 1726382, d60: 5868650, d90: 0, d90p: 0, total: 34606032, invs: [{ no: "INVBKS261110245", tgl: "2026-11-25", jt: "2026-12-25", od: -25, saldo: 18647000 }, { no: "INVBKS261106358", tgl: "2026-11-16", jt: "2026-12-16", od: -16, saldo: 3425000 }, { no: "INVBKS5260706106", tgl: "2026-10-06", jt: "2026-10-14", od: 47, saldo: 2047380 }] },
+    { name: "DIAN LANGGENG PRATAMA", cnt: 4, cur: 0, d30: 19962000, d60: 12324575, d90: 0, d90p: 0, total: 32286575, invs: [{ no: "FK2610095", tgl: "2026-10-24", jt: "2026-11-07", od: 23, saldo: 19800000 }, { no: "FK2609076", tgl: "2026-09-30", jt: "2026-10-07", od: 54, saldo: 11900000 }, { no: "FK2609239", tgl: "2026-09-16", jt: "2026-10-16", od: 45, saldo: 424575 }] },
+    { name: "LUCKY MEDICAL INDONESIA", cnt: 3, cur: 26144328, d30: 0, d60: 0, d90: 0, d90p: 0, total: 26144328, invs: [{ no: "INV/RS/XI/2026/2923", tgl: "2026-11-30", jt: "2026-12-30", od: -30, saldo: 19805552 }, { no: "INV/RS/XI/2026/2734", tgl: "2026-11-16", jt: "2026-12-10", od: -10, saldo: 4951388 }, { no: "INV/RS/XI/2026/2840", tgl: "2026-11-19", jt: "2026-12-19", od: -19, saldo: 1387388 }] },
+    { name: "PT. MERAPI UTAMA PHARMA", cnt: 6, cur: 24060820, d30: 0, d60: 0, d90: 0, d90p: 0, total: 24060820, invs: [{ no: "260041043673", tgl: "2026-10-30", jt: "2026-12-01", od: -1, saldo: 9988900 }, { no: "04 1456748", tgl: "2026-11-27", jt: "2026-12-30", od: -30, saldo: 6628260 }, { no: "260041044877", tgl: "2026-11-05", jt: "2026-12-08", od: -8, saldo: 2886480 }] },
+    { name: "TRI SAPTA JAYA", cnt: 5, cur: 22163255, d30: 0, d60: 0, d90: 0, d90p: 0, total: 22163255, invs: [{ no: "12601022007", tgl: "2026-11-02", jt: "2026-12-15", od: -15, saldo: 15479710 }, { no: "12601023773", tgl: "2026-11-26", jt: "2027-01-08", od: -39, saldo: 2400000 }, { no: "12601023370", tgl: "2026-11-22", jt: "2027-01-02", od: -33, saldo: 2364410 }] },
+    { name: "Vendor Lainnya (17 vendor)", cnt: 53, cur: 98180445, d30: 23401253, d60: 1061888, d90: 613830, d90p: 0, total: 123257416, invs: [{ no: "EKA GEMILANG · 126-PJK/EGM/XI2026", tgl: "2026-11-21", jt: "2026-12-19", od: -19, saldo: 11973300 }, { no: "CAKRA JAYA · 3318/INV/26/11/19", tgl: "2026-11-19", jt: "2026-12-19", od: -19, saldo: 9990000 }, { no: "PPI · 3492/SPP/FAR/XI/2026", tgl: "2026-11-09", jt: "2026-12-10", od: -10, saldo: 9288000 }] }
+  ],
+  ar_customers: [
+    { name: "PT.SUMI RUBBER INDONESIA", cnt: 12, d30: 1352992759, d60: 257154269, d90: 326989125, total: 1937136153, invs: [{ no: "185/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 321446597 }, { no: "071/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-19", age: 11, saldo: 276034019 }, { no: "150/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 272522369 }, { no: "152/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 257194100 }, { no: "077/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-20", age: 41, saldo: 256779269 }] },
+    { name: "PT.Fullerton Health Indonesia", cnt: 7, d30: 319939084, d60: 23463300, d90: 93965203, total: 437367587, invs: [{ no: "200/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 138504332 }, { no: "068/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-19", age: 11, saldo: 114971913 }, { no: "202/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 63496886 }, { no: "252/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 63036924 }] },
+    { name: "PJPK SINT CAROLUS", cnt: 60, d30: 122057223, d60: 72057272, d90: 207992765, total: 402107260, invs: [{ no: "235/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 30421974 }, { no: "145/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-25", age: 66, saldo: 28808393 }, { no: "066/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 28786105 }, { no: "196/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 20085445 }] },
+    { name: "ADMEDIKA-AJ SINARMAS", cnt: 10, d30: 170697640, d60: 130108583, d90: 55883827, total: 356690050, invs: [{ no: "093/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-24", age: 37, saldo: 95979391 }, { no: "154/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 80065322 }, { no: "018/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 35448416 }, { no: "025/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 34129192 }] },
+    { name: "PT.Hino Motor Manufacturing Indonesia", cnt: 6, d30: 189309848, d60: 0, d90: 121836166, total: 311146014, invs: [{ no: "080/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-21", age: 70, saldo: 121836166 }, { no: "140/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 69592924 }, { no: "008/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 63151777 }] },
+    { name: "BPJS KETENAGAKERJAAN", cnt: 11, d30: 224655713, d60: 1079900, d90: 60913168, total: 286648781, invs: [{ no: "205/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 210633551 }, { no: "163/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 58610956 }, { no: "202/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 14022162 }] },
+    { name: "GARDA MEDIKA", cnt: 14, d30: 175893419, d60: 17170652, d90: 77813660, total: 270877731, invs: [{ no: "007/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 72698799 }, { no: "089/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-25", age: 66, saldo: 54065565 }, { no: "073/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-19", age: 11, saldo: 41602117 }, { no: "074/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-19", age: 11, saldo: 40471979 }] },
+    { name: "ADMEDIKA-ASURANSI JIWA ASTRA", cnt: 7, d30: 186151090, d60: 9408719, d90: 3174329, total: 198734138, invs: [{ no: "097/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 115307223 }, { no: "020/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 35964595 }, { no: "158/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 34879272 }] },
+    { name: "PT.PERTAMINA BINA MEDIKA IHC", cnt: 9, d30: 61751588, d60: 57457042, d90: 75730586, total: 194939216, invs: [{ no: "062/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-15", age: 76, saldo: 47277241 }, { no: "061/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 45921042 }, { no: "191/DIR/INV/RSUSMC/G/XII/2026", tgl: "2026-11-30", age: 0, saldo: 34781702 }] },
+    { name: "ADMEDIKA-PERUM PERURI", cnt: 15, d30: 42705340, d60: 55277209, d90: 86537262, total: 184519811, invs: [{ no: "043/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 27199696 }, { no: "042/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-15", age: 76, saldo: 21068474 }, { no: "209/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 17260817 }] },
+    { name: "Bekaert Indonesia, PT", cnt: 5, d30: 36455359, d60: 61731810, d90: 85049562, total: 183236731, invs: [{ no: "220/DIR/INV/RSUSMC/G/IX/2026", tgl: "2026-09-30", age: 61, saldo: 59193532 }, { no: "052/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-15", age: 46, saldo: 40876785 }, { no: "180/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 36455359 }] },
+    { name: "ADMEDIKA - BKRT", cnt: 4, d30: 137499202, d60: 0, d90: 0, total: 137499202, invs: [{ no: "164/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 64385390 }, { no: "027/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 50676763 }, { no: "102/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 16340777 }] },
+    { name: "PT.Central Asia Raya", cnt: 9, d30: 74678621, d60: 23369867, d90: 35276816, total: 133325304, invs: [{ no: "049/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 28119876 }, { no: "186/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 24187044 }, { no: "119/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-24", age: 37, saldo: 22204066 }] },
+    { name: "MANDIRI INHEALTH", cnt: 15, d30: 119465541, d60: 6443040, d90: 7351948, total: 133260529, invs: [{ no: "198/DIR/INV/RSUSMC/G/X/2026", tgl: "2026-10-31", age: 30, saldo: 32888925 }, { no: "065/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-14", age: 16, saldo: 24134988 }, { no: "137/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 18000024 }] },
+    { name: "ADMEDIKA-PRUDENTIAL", cnt: 10, d30: 114696770, d60: 2252990, d90: 7115110, total: 124064870, invs: [{ no: "114/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 57509703 }, { no: "176/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-30", age: 0, saldo: 26846773 }, { no: "036/DIR/INV/RSUSMC/G/XII/2026", tgl: "2026-12-15", age: 0, saldo: 11366093 }] },
+    { name: "Penjamin Lainnya (90 penjamin)", cnt: 353, d30: 1039812820, d60: 275561245, d90: 401727638, total: 1717101703, invs: [{ no: "ASAHIMAS · 076/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 53933771 }, { no: "SUNDAY INS · 118/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 43055914 }, { no: "ADMEDIKA-BSIN · 101/DIR/INV/RSUSMC/G/XI/2026", tgl: "2026-11-25", age: 5, saldo: 37606104 }] }
+  ]
+};
+
+// ============================================================================
+// 2. APPLICATION STATE & FORMATTERS
+// ============================================================================
+const DEFAULT_AGING = JSON.parse(JSON.stringify({
+  ap_buckets: DATA.ap_buckets,
+  ap_vendors: DATA.ap_vendors,
+  ap_vendor_total_count: DATA.ap_vendor_total_count,
+  ar_buckets: DATA.ar_buckets,
+  ar_customers: DATA.ar_customers,
+  ar_cust_total_count: DATA.ar_cust_total_count
+}));
+
+const STATE = {
+  tab: 'lr',
+  lrPeriod: 'total', // 'total' | 'sep' | 'okt' | 'nov'
+  cfKiMode: 'flat',  // 'flat' | 'exact'
+  cfHorizon: 6,      // 6 | 12
+  cfTimeline: [],    // populated by renderCashflow()
+  activeArSlices: [],
+  tablesOpen: { cf: false, ap: false, ar: false },
+  apSort: { key: 'total', dir: 'desc' },
+  arSort: { key: 'total', dir: 'desc' },
+  excelLoaded: false,
+  excelFileName: ''
+};
+const CHARTS = {};
+let toastTimer = null;
+
+function showToast(msg, tone = 'success') {
+  const box = document.getElementById('toast-box');
+  const styles = {
+    success: 'bg-slate-900 text-white border-slate-700',
+    info: 'bg-blue-900 text-white border-blue-700',
+    error: 'bg-rose-700 text-white border-rose-600'
+  };
+  box.className = 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-medium ' + (styles[tone] || styles.success);
+  box.textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.add('hidden'), 5000);
+}
+
+function fmtRp(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  return (v < 0 ? '-Rp ' : 'Rp ') + Math.round(Math.abs(v)).toLocaleString('id-ID');
+}
+
+function fmtM(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  return (v < 0 ? '-Rp ' : 'Rp ') + (Math.abs(v) / 1e9).toFixed(2).replace('.', ',') + ' M';
+}
+
+function fmtPct(v) {
+  return v.toFixed(1).replace('.', ',') + '%';
+}
+
+// ============================================================================
+// 3. NAVIGATION & SLIDE-OVER DRAWER
+// ============================================================================
+function switchTab(id) {
+  STATE.tab = id;
+  ['lr', 'cf', 'ap', 'ar'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== id);
+    document.getElementById('tab-btn-' + t).classList.toggle('active', t === id);
+  });
+  if (id === 'lr') renderLabaRugi();
+  if (id === 'cf') renderCashflow();
+  if (id === 'ap') renderAp();
+  if (id === 'ar') renderAr();
+}
+
+function toggleTable(tab) {
+  STATE.tablesOpen[tab] = !STATE.tablesOpen[tab];
+  const isOpen = STATE.tablesOpen[tab];
+  document.getElementById(tab + '-table-panel').classList.toggle('hidden', !isOpen);
+  document.getElementById('lbl-toggle-' + tab + '-tbl').textContent = isOpen ? 'Sembunyikan Tabel' : 'Tampilkan Tabel';
+}
+
+function openDrawer(kicker, title, subtitle, html) {
+  document.getElementById('drawer-kicker').textContent = kicker;
+  document.getElementById('drawer-title').textContent = title;
+  document.getElementById('drawer-subtitle').textContent = subtitle;
+  document.getElementById('drawer-body').innerHTML = html;
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('detail-drawer').classList.remove('translate-x-full');
+}
+
+function closeDrawer() {
+  document.getElementById('detail-drawer').classList.add('translate-x-full');
+  document.getElementById('drawer-backdrop').classList.add('hidden');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDrawer();
+});
+
+// ============================================================================
+// 4. TAB 1: LABA RUGI
+// ============================================================================
+function setLrPeriod(p) {
+  STATE.lrPeriod = p;
+  ['total', 'sep', 'okt', 'nov'].forEach(k => {
+    document.getElementById('lr-p-' + k).classList.toggle('active', k === p);
+  });
+  renderLabaRugi();
+}
+
+function getLrAgg(p) {
+  const h = DATA.historical_monthly;
+  if (p === 'total') {
+    const sum = (f) => h.reduce((s, x) => s + x[f], 0);
+    return {
+      label: 'Total 3 Bln (Sep–Nov 2026)',
+      revenue: sum('revenue'), rev_ri: sum('rev_ri'), rev_rj: sum('rev_rj'), rev_nonmed: sum('rev_nonmed'),
+      farmasi_exp: sum('farmasi_exp'), cogs_non_pbf: sum('cogs_non_pbf'),
+      gross_profit: sum('gross_profit'), opex: sum('opex'),
+      depreciation: sum('depreciation'), ebit: sum('ebit'),
+      ki_bunga: sum('ki_bunga'), ebt: sum('ebt')
+    };
+  }
+  const m = h.find(x => x.key === p);
+  return { ...m, label: m.month };
+}
+
+function renderLabaRugi() {
+  const agg = getLrAgg(STATE.lrPeriod);
+  const rev = agg.revenue;
+
+  // Update 4 KPI Cards
+  document.getElementById('lr-kpi-rev').textContent = fmtRp(rev);
+  document.getElementById('lr-kpi-rev-sub').textContent = STATE.lrPeriod === 'total'
+    ? 'Rata-rata: ' + fmtRp(rev / 3) + ' / bln'
+    : 'Periode ' + agg.label;
+
+  document.getElementById('lr-kpi-gp').textContent = fmtRp(agg.gross_profit);
+  document.getElementById('lr-kpi-gp-mgn').textContent = fmtPct(agg.gross_profit / rev * 100);
+
+  document.getElementById('lr-kpi-ebit').textContent = fmtRp(agg.ebit);
+  document.getElementById('lr-kpi-ebit-mgn').textContent = fmtPct(agg.ebit / rev * 100);
+
+  document.getElementById('lr-kpi-ebt').textContent = fmtRp(agg.ebt);
+  document.getElementById('lr-kpi-ebt-mgn').textContent = fmtPct(agg.ebt / rev * 100);
+
+  document.getElementById('lr-ledger-badge').textContent = agg.label;
+
+  // Left: Executive Bar Chart (4 Metrics across Sep, Okt, Nov)
+  const h = DATA.historical_monthly;
+  if (CHARTS.lr) CHARTS.lr.destroy();
+  CHARTS.lr = new Chart(document.getElementById('chart-lr'), {
+    type: 'bar',
+    data: {
+      labels: h.map(x => x.month),
+      datasets: [
+        { label: 'Pendapatan', data: h.map(x => x.revenue), backgroundColor: '#0F172A', borderRadius: 5 },
+        { label: 'Laba Kotor', data: h.map(x => x.gross_profit), backgroundColor: '#1E3A8A', borderRadius: 5 },
+        { label: 'EBIT', data: h.map(x => x.ebit), backgroundColor: '#0EA5E9', borderRadius: 5 },
+        { label: 'EBT', data: h.map(x => x.ebt), backgroundColor: '#059669', borderRadius: 5 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (evt, elems) => {
+        if (elems.length > 0) openLrMonthDrawer(elems[0].index);
+      },
+      onHover: (evt, elems) => { evt.native.target.style.cursor = elems.length ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 7, font: { size: 11, family: 'Inter' } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + fmtRp(ctx.parsed.y) } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } },
+        y: { border: { display: false }, grid: { color: '#F1F5F9' }, ticks: { callback: v => fmtM(v), font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Right: Clean Ledger-Style Interactive Rows
+  const rows = [
+    { id: 'rev', label: 'Pendapatan Usaha & Non-Medis', val: agg.revenue, pct: 100, clickable: true, tone: 'text-slate-900 font-semibold' },
+    { id: 'farmasi', label: '(-) Pembelian Farmasi (= Biaya)', val: -agg.farmasi_exp, pct: agg.farmasi_exp / rev * 100, clickable: true, tone: 'text-slate-700' },
+    { id: 'cogs', label: '(-) COGS Medis Non-PBF', val: -agg.cogs_non_pbf, pct: agg.cogs_non_pbf / rev * 100, clickable: true, tone: 'text-slate-700' },
+    { id: 'gp', label: '= Laba Kotor (Gross Profit)', val: agg.gross_profit, pct: agg.gross_profit / rev * 100, subtotal: true },
+    { id: 'opex', label: '(-) Beban Usaha (OPEX)', val: -agg.opex, pct: agg.opex / rev * 100, clickable: true, tone: 'text-slate-700' },
+    { id: 'depr', label: '(-) Biaya Penyusutan (Non-Kas)', val: -agg.depreciation, pct: agg.depreciation / rev * 100, clickable: true, tone: 'text-slate-600' },
+    { id: 'ebit', label: '= Laba Operasi (EBIT)', val: agg.ebit, pct: agg.ebit / rev * 100, subtotal: true },
+    { id: 'ki', label: '(-) Beban Bunga KI BCA (7,50% p.a.)', val: -agg.ki_bunga, pct: agg.ki_bunga / rev * 100, clickable: true, tone: 'text-amber-700 font-medium' },
+    { id: 'ebt', label: '= Laba Sebelum Pajak (EBT)', val: agg.ebt, pct: agg.ebt / rev * 100, grand: true }
+  ];
+
+  document.getElementById('lr-ledger-list').innerHTML = rows.map(r => {
+    if (r.grand) {
+      return `
+        <div class="px-6 py-4 bg-emerald-50/70 flex items-center justify-between gap-4">
+          <div class="text-sm font-bold text-emerald-950">${r.label}</div>
+          <div class="text-right">
+            <div class="num text-base font-bold text-emerald-700">${fmtRp(r.val)}</div>
+            <div class="num text-[11px] font-semibold text-emerald-600">Margin ${fmtPct(r.pct)}</div>
+          </div>
+        </div>`;
+    }
+    if (r.subtotal) {
+      return `
+        <div class="px-6 py-3.5 bg-slate-50/90 flex items-center justify-between gap-4">
+          <div class="text-xs sm:text-sm font-bold text-slate-900">${r.label}</div>
+          <div class="text-right">
+            <div class="num text-sm font-bold text-slate-900">${fmtRp(r.val)}</div>
+            <div class="num text-[11px] text-slate-500">${fmtPct(r.pct)}</div>
+          </div>
+        </div>`;
+    }
+    return `
+      <button onclick="openLrRowDrawer('${r.id}')" class="ledger-row w-full px-6 py-3.5 flex items-center justify-between gap-4 text-left cursor-pointer group">
+        <div class="text-xs sm:text-sm ${r.tone} group-hover:text-blue-900 transition">${r.label}</div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="text-right">
+            <div class="num text-xs sm:text-sm font-semibold ${r.val < 0 ? 'text-slate-800' : 'text-slate-900'}">${fmtRp(r.val)}</div>
+            <div class="num text-[11px] text-slate-400">${fmtPct(r.pct)}</div>
+          </div>
+          <span class="text-slate-300 group-hover:text-slate-700 group-hover:translate-x-0.5 transition text-base leading-none">&rsaquo;</span>
+        </div>
+      </button>`;
+  }).join('');
+}
+
+function openLrMonthDrawer(idx) {
+  const m = DATA.historical_monthly[idx];
+  const body = `
+    <div class="grid grid-cols-2 gap-3">
+      <div class="card p-4">
+        <div class="text-[11px] text-slate-500">Laba Sebelum Pajak (EBT)</div>
+        <div class="num text-lg font-bold text-emerald-700 mt-1">${fmtRp(m.ebt)}</div>
+        <div class="num text-[11px] text-slate-400 mt-0.5">Margin ${fmtPct(m.ebt / m.revenue * 100)}</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-[11px] text-slate-500">Arus Kas Bersih</div>
+        <div class="num text-lg font-bold mt-1 ${m.net_cash >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(m.net_cash)}</div>
+        <div class="num text-[11px] text-slate-400 mt-0.5">Saldo Akhir: ${fmtRp(m.ending_cash)}</div>
+      </div>
+    </div>
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Ikhtisar Laba Rugi — ${m.month}</div>
+      <div class="divide-y divide-slate-100 text-xs">
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Pendapatan Rawat Inap</span><span class="num font-semibold">${fmtRp(m.rev_ri)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Pendapatan Rawat Jalan</span><span class="num font-semibold">${fmtRp(m.rev_rj)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Pendapatan Non-Medis &amp; Jasa Giro</span><span class="num font-semibold">${fmtRp(m.rev_nonmed)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between bg-slate-50 font-bold"><span>Total Pendapatan</span><span class="num">${fmtRp(m.revenue)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Pembelian Farmasi (= Biaya)</span><span class="num">${fmtRp(-m.farmasi_exp)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">COGS Medis Non-PBF</span><span class="num">${fmtRp(-m.cogs_non_pbf)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Beban Usaha (OPEX)</span><span class="num">${fmtRp(-m.opex)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Penyusutan (Non-Kas)</span><span class="num">${fmtRp(-m.depreciation)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-amber-700">Beban Bunga KI BCA</span><span class="num text-amber-700">${fmtRp(-m.ki_bunga)}</span></div>
+        <div class="px-4 py-3 flex justify-between bg-emerald-50 font-bold text-emerald-900"><span>Laba Sebelum Pajak (EBT)</span><span class="num">${fmtRp(m.ebt)}</span></div>
+      </div>
+    </div>`;
+  openDrawer('Drill-Down Bulanan', 'Laba Rugi & Kas — ' + m.month, 'San Medical Centre', body);
+}
+
+function openLrRowDrawer(id) {
+  const h = DATA.historical_monthly;
+  if (id === 'rev') {
+    const totRi = h.reduce((s, x) => s + x.rev_ri, 0);
+    const totRj = h.reduce((s, x) => s + x.rev_rj, 0);
+    const totNm = h.reduce((s, x) => s + x.rev_nonmed, 0);
+    const body = `
+      <div class="grid grid-cols-3 gap-3">
+        <div class="card p-3.5"><div class="text-[11px] text-slate-500">Rawat Inap</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(totRi)}</div></div>
+        <div class="card p-3.5"><div class="text-[11px] text-slate-500">Rawat Jalan</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(totRj)}</div></div>
+        <div class="card p-3.5"><div class="text-[11px] text-slate-500">Non-Medis</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(totNm)}</div></div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Tren Pendapatan Bulanan (Sep–Nov 2026)</div>
+        <div class="divide-y divide-slate-100 text-xs">
+          ${h.map(m => `
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-slate-900">${m.month}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">RI: ${fmtM(m.rev_ri)} &middot; RJ: ${fmtM(m.rev_rj)}</div>
+              </div>
+              <div class="num font-bold text-slate-900">${fmtRp(m.revenue)}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    openDrawer('Drill-Down Pendapatan', 'Pendapatan Usaha & Non-Medis', 'San Medical Centre · Sep–Nov 2026', body);
+    return;
+  }
+
+  if (id === 'farmasi') {
+    const tot = h.reduce((s, x) => s + x.farmasi_exp, 0);
+    const body = `
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card p-4"><div class="text-[11px] text-slate-500">Total Pembelian Farmasi (3 Bln)</div><div class="num text-base font-bold text-slate-900 mt-1">${fmtRp(tot)}</div></div>
+        <div class="card p-4"><div class="text-[11px] text-slate-500">Rata-Rata / Bulan</div><div class="num text-base font-bold text-slate-700 mt-1">${fmtRp(tot / 3)}</div></div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Faktur Pembelian Farmasi Terbesar</div>
+        <div class="divide-y divide-slate-100">
+          ${DATA.farmasi_top_invs.map(it => `
+            <div class="p-4 flex items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-semibold text-slate-800">${it.uraian}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${it.tgl}</div>
+              </div>
+              <div class="num font-bold text-slate-900 shrink-0">${fmtRp(it.nilai)}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    openDrawer('Drill-Down COGS', 'Pembelian Farmasi (= Biaya)', 'San Medical Centre · Sep–Nov 2026', body);
+    return;
+  }
+
+  if (id === 'cogs' || id === 'opex') {
+    const list = id === 'cogs' ? DATA.pnl_cogs_sub : DATA.pnl_opex_sub;
+    const title = id === 'cogs' ? 'COGS Medis Non-PBF' : 'Beban Usaha (OPEX)';
+    const body = list.map(sub => {
+      const subTot = sub.sep + sub.okt + sub.nov;
+      return `
+        <div class="card overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${sub.name}</div>
+              <div class="num text-[11px] text-slate-400 mt-0.5">Sep: ${fmtM(sub.sep)} &middot; Okt: ${fmtM(sub.okt)} &middot; Nov: ${fmtM(sub.nov)}</div>
+            </div>
+            <div class="num text-xs font-bold text-blue-900 shrink-0">${fmtRp(subTot)}</div>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${sub.items.map(it => `
+              <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <div class="text-slate-700 font-medium">${it.uraian}</div>
+                  <div class="text-[11px] text-slate-400">${it.tgl}</div>
+                </div>
+                <div class="num font-semibold text-slate-900 shrink-0">${fmtRp(it.nilai)}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }).join('');
+    openDrawer('Drill-Down Rincian Biaya', title, 'Sub-pos & transaksi riil terbesar · Sep–Nov 2026', body);
+    return;
+  }
+
+  if (id === 'depr') {
+    const body = `
+      <div class="card p-5 space-y-3 text-xs text-slate-600">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+          <span class="font-medium">Penyusutan per Tahun</span>
+          <span class="num text-base font-bold text-slate-900">${fmtRp(DATA.depr_annual)}</span>
+        </div>
+        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+          <span class="font-medium">Alokasi per Bulan (Sep, Okt, Nov)</span>
+          <span class="num text-sm font-bold text-slate-900">${fmtRp(DATA.depr_monthly)}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium">Total 3 Bulan (Sep–Nov 2026)</span>
+          <span class="num text-sm font-bold text-slate-900">${fmtRp(DATA.depr_monthly * 3)}</span>
+        </div>
+        <p class="pt-2 text-[11px] text-slate-400 leading-relaxed">Biaya penyusutan bersifat <strong>non-kas</strong> sehingga mengurangi Laba Operasi (EBIT), namun tidak memotong saldo kas &amp; bank pada proyeksi cashflow.</p>
+      </div>`;
+    openDrawer('Drill-Down Non-Kas', 'Biaya Penyusutan Aset Tetap', 'San Medical Centre', body);
+    return;
+  }
+
+  if (id === 'ki') {
+    const km = DATA.ki_meta;
+    const body = `
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card p-4"><div class="text-[11px] text-slate-500">Plafon Awal (5 Tahap)</div><div class="num text-base font-bold text-slate-900 mt-1">${fmtRp(km.plafon_total)}</div></div>
+        <div class="card p-4"><div class="text-[11px] text-slate-500">Sisa Pokok (30 Nov 2026)</div><div class="num text-base font-bold text-blue-900 mt-1">${fmtRp(km.sisa_pokok_nov30)}</div></div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Struktur Cicilan Pokok Tetap — 5 Tahap KI BCA</div>
+        <div class="divide-y divide-slate-100 text-xs">
+          <div class="px-4 py-3 flex justify-between"><span class="text-slate-700 font-medium">Tahap 1 (Plafon Rp 10 M &middot; 96 bln)</span><span class="num font-bold text-slate-900">${fmtRp(km.pokok_t1)} / bln</span></div>
+          <div class="px-4 py-3 flex justify-between"><span class="text-slate-700 font-medium">Tahap 2–5 (4 &times; Rp 9,6 M &middot; 97 bln)</span><span class="num font-bold text-slate-900">4 &times; ${fmtRp(km.pokok_t2_each)} / bln</span></div>
+          <div class="px-4 py-3 flex justify-between bg-slate-50 font-bold"><span>Total Pokok Tetap (Arus Kas Pendanaan)</span><span class="num text-blue-900">${fmtRp(km.pokok_bulanan)} / bln</span></div>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Realisasi Beban Bunga KI BCA (Sep–Nov 2026 @ 7,50% Act/360)</div>
+        <div class="divide-y divide-slate-100 text-xs">
+          ${h.map(m => `
+            <div class="px-4 py-3 flex items-center justify-between">
+              <span class="font-semibold text-slate-800">${m.month}</span>
+              <div class="text-right">
+                <div class="num font-bold text-amber-700">Bunga: ${fmtRp(m.ki_bunga)}</div>
+                <div class="num text-[11px] text-slate-400">Total Angsuran: ${fmtRp(m.ki_bank)}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    openDrawer('Drill-Down Pembiayaan', 'Beban Bunga & Struktur KI BCA (5 Tahap)', 'Suku bunga 7,50% p.a. Actual/360', body);
+  }
+}
+
+// ============================================================================
+// 5. TAB 2: PROYEKSI CASHFLOW (LINE CHART: PENERIMAAN vs PENGELUARAN)
+// ============================================================================
+function setCfKiMode(m) {
+  STATE.cfKiMode = m;
+  document.getElementById('cf-ki-flat').classList.toggle('active', m === 'flat');
+  document.getElementById('cf-ki-exact').classList.toggle('active', m === 'exact');
+  renderCashflow();
+}
+
+function setCfHorizon(h) {
+  STATE.cfHorizon = h;
+  document.getElementById('cf-hor-6').classList.toggle('active', h === 6);
+  document.getElementById('cf-hor-12').classList.toggle('active', h === 12);
+  renderCashflow();
+}
+
+function resetCfSliders() {
+  document.getElementById('sl-vol').value = 0;
+  document.getElementById('sl-discr').value = 0;
+  document.getElementById('sl-bpjs').value = 0;
+  renderCashflow();
+}
+
+// Custom Chart.js plugin: vertical dashed divider between Actual (Nov 2026) and Forecast (Des 2026)
+const forecastDividerPlugin = {
+  id: 'forecastDivider',
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+    if (!x || x.ticks.length < 4) return;
+    const xNov = x.getPixelForValue(2);
+    const xDes = x.getPixelForValue(3);
+    const xMid = (xNov + xDes) / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.25;
+    ctx.moveTo(xMid, top);
+    ctx.lineTo(xMid, bottom);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Proyeksi \u2192', xMid + 8, top + 14);
+    ctx.restore();
+  }
+};
+
+function renderCashflow() {
+  const volPct = Number(document.getElementById('sl-vol').value);
+  const discrPct = Number(document.getElementById('sl-discr').value);
+  const bpjsPct = Number(document.getElementById('sl-bpjs').value);
+  const hor = STATE.cfHorizon;
+
+  document.getElementById('lbl-vol').textContent = (volPct > 0 ? '+' : '') + volPct + '%';
+  document.getElementById('lbl-discr').textContent = (discrPct > 0 ? '+' : '') + discrPct + '%';
+  document.getElementById('lbl-bpjs').textContent = bpjsPct + '%';
+
+  const avg = DATA.monthly_avg_cashflow;
+  const inOps = avg.in_ops * (1 + volPct / 100);
+  const outPbf = avg.var_pbf * (1 + volPct / 100);
+  const outCogs = avg.var_cogs * (1 + volPct / 100);
+  const outOpex = avg.fix_opex;
+  const outPajak = avg.fix_pajak;
+  const outCapex = avg.discr_capex * (1 + discrPct / 100);
+  const outSsm = avg.discr_ssm * (1 + discrPct / 100);
+  const bpjsTotal = DATA.bpjs_nov_receivable * (bpjsPct / 100);
+
+  // Build unified timeline: 3 Actual months + hor Projected months
+  const timeline = DATA.historical_monthly.map(m => ({
+    isActual: true,
+    month: m.month,
+    short: m.short,
+    bankKey: m.bankKey,
+    totalIn: m.cash_in,
+    inOps: m.cash_in,
+    bpjsIn: 0,
+    outPbf: m.out_pbf,
+    outCogs: m.out_cogs,
+    outOpex: m.out_opex,
+    outPajak: m.out_pajak,
+    kiBunga: m.ki_bunga,
+    kiPokok: m.ki_pokok,
+    capex: m.capex,
+    ssm: m.pt_ssm,
+    totalOut: m.cash_out,
+    net: m.net_cash,
+    endBal: m.ending_cash
+  }));
+
+  let runningBal = DATA.closing_nov30;
+  let sumProjIn = 0, sumProjOut = 0, sumProjNetRec = 0;
+  let negMonth = null;
+
+  const projSlice = DATA.ki_proj_12m.slice(0, hor);
+  projSlice.forEach((p, idx) => {
+    const kiBunga = (STATE.cfKiMode === 'flat' && idx === 0) ? p.bunga_flat : p.bunga_exact;
+    const kiPokok = p.pokok;
+    const bpjsIn = (idx === 1) ? bpjsTotal : 0; // Jan 2027
+    const totalIn = inOps + bpjsIn;
+    const totalOut = outPbf + outCogs + outOpex + outPajak + kiBunga + kiPokok + outCapex + outSsm;
+    const netRec = inOps - totalOut;
+    const net = totalIn - totalOut;
+
+    runningBal += net;
+    sumProjIn += totalIn;
+    sumProjOut += totalOut;
+    sumProjNetRec += netRec;
+    if (negMonth === null && runningBal < 0) negMonth = p.month;
+
+    timeline.push({
+      isActual: false,
+      month: p.month,
+      short: p.short,
+      totalIn,
+      inOps,
+      bpjsIn,
+      outPbf,
+      outCogs,
+      outOpex,
+      outPajak,
+      kiBunga,
+      kiPokok,
+      bungaT1: p.bunga_t1,
+      bungaT2Each: p.bunga_t2_each,
+      capex: outCapex,
+      ssm: outSsm,
+      totalOut,
+      net,
+      endBal: runningBal
+    });
+  });
+
+  STATE.cfTimeline = timeline;
+
+  // Update 4 KPI Cards
+  const avgIn = sumProjIn / hor;
+  const avgOut = sumProjOut / hor;
+  const avgNetRec = sumProjNetRec / hor;
+
+  document.getElementById('cf-kpi-in').textContent = fmtRp(avgIn);
+  document.getElementById('cf-kpi-in-sub').textContent = bpjsTotal > 0 ? 'Termasuk cair BPJS ' + fmtM(bpjsTotal) : 'Rata-rata ' + hor + ' bln proyeksi';
+
+  document.getElementById('cf-kpi-out').textContent = fmtRp(avgOut);
+  document.getElementById('cf-kpi-out-sub').textContent = 'Selisih rutin: ' + fmtRp(avgNetRec) + '/bln';
+
+  document.getElementById('cf-end-label').textContent = projSlice[hor - 1].month;
+  const elEnd = document.getElementById('cf-kpi-end');
+  elEnd.textContent = fmtRp(runningBal);
+  elEnd.className = 'num text-xl sm:text-2xl font-bold mt-2 tracking-tight ' + (runningBal >= 0 ? 'text-slate-900' : 'text-rose-600');
+
+  const elRw = document.getElementById('cf-kpi-runway');
+  if (avgNetRec >= 0) {
+    elRw.textContent = 'Surplus (Aman)';
+    elRw.className = 'num text-xl sm:text-2xl font-bold mt-2 tracking-tight text-emerald-700';
+    document.getElementById('cf-kpi-runway-sub').textContent = 'Arus kas rutin bulanan positif';
+  } else {
+    const rw = (DATA.closing_nov30 + bpjsTotal) / Math.abs(avgNetRec);
+    elRw.textContent = rw.toFixed(1).replace('.', ',') + ' Bulan';
+    elRw.className = 'num text-xl sm:text-2xl font-bold mt-2 tracking-tight ' + (rw < 6 ? 'text-rose-600' : 'text-amber-600');
+    document.getElementById('cf-kpi-runway-sub').textContent = negMonth ? 'Saldo minus mulai ' + negMonth : 'Saldo positif s.d. ' + projSlice[hor - 1].month;
+  }
+
+  // Render Line Chart: Total Penerimaan (Emerald) vs Total Pengeluaran (Rose)
+  if (CHARTS.cf) CHARTS.cf.destroy();
+  CHARTS.cf = new Chart(document.getElementById('chart-cf'), {
+    type: 'line',
+    plugins: [forecastDividerPlugin],
+    data: {
+      labels: timeline.map(x => x.month),
+      datasets: [
+        {
+          label: 'Total Penerimaan',
+          data: timeline.map(x => x.totalIn),
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.06)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderColor: '#059669',
+          pointBorderWidth: 2.5
+        },
+        {
+          label: 'Total Pengeluaran',
+          data: timeline.map(x => x.totalOut),
+          borderColor: '#E11D48',
+          backgroundColor: 'rgba(225, 29, 72, 0.05)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderColor: '#E11D48',
+          pointBorderWidth: 2.5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      onClick: (evt, elems) => {
+        if (elems.length > 0) openCfMonthDrawer(elems[0].index);
+      },
+      onHover: (evt, elems) => { evt.native.target.style.cursor = elems.length ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12, weight: '600', family: 'Inter' } } },
+        tooltip: {
+          padding: 12,
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + fmtRp(ctx.parsed.y),
+            afterBody: items => {
+              const i = items[0].dataIndex;
+              const row = timeline[i];
+              return [
+                '────────────────────────',
+                'Net Bulan Ini: ' + fmtRp(row.net),
+                'Saldo Akhir: ' + fmtRp(row.endBal)
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '500' } } },
+        y: { border: { display: false }, grid: { color: '#F1F5F9' }, ticks: { callback: v => fmtM(v), font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Render Clickable Month Pills Footer
+  document.getElementById('cf-month-pills').innerHTML = timeline.map((m, idx) => `
+    <button onclick="openCfMonthDrawer(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${m.isActual ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-900 hover:text-slate-900'}">
+      ${m.short}
+    </button>`).join('');
+
+  // Render Collapsible Cashflow Table Rows
+  document.getElementById('cf-table-body').innerHTML = timeline.map((m, idx) => {
+    const opsOut = m.outPbf + m.outCogs + m.outOpex + m.outPajak;
+    const capexSsm = m.capex + m.ssm;
+    return `
+      <tr onclick="openCfMonthDrawer(${idx})" class="ledger-row cursor-pointer ${m.endBal < 0 ? 'bg-rose-50/40' : ''}">
+        <td class="py-3 px-4 text-left font-semibold text-slate-900 whitespace-nowrap">
+          ${m.month}
+          <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded ${m.isActual ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-700'}">${m.isActual ? 'Aktual' : 'Proyeksi'}</span>
+        </td>
+        <td class="py-3 px-3 num font-semibold text-emerald-700">${fmtRp(m.totalIn)}</td>
+        <td class="py-3 px-3 num text-slate-600">${fmtRp(-opsOut)}</td>
+        <td class="py-3 px-3 num text-amber-700">${fmtRp(-m.kiBunga)}</td>
+        <td class="py-3 px-3 num text-slate-700">${fmtRp(-m.kiPokok)}</td>
+        <td class="py-3 px-3 num text-slate-600">${fmtRp(-capexSsm)}</td>
+        <td class="py-3 px-3 num font-semibold text-rose-600">${fmtRp(-m.totalOut)}</td>
+        <td class="py-3 px-3 num font-bold ${m.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(m.net)}</td>
+        <td class="py-3 px-4 num font-bold ${m.endBal >= 0 ? 'text-slate-900' : 'text-rose-700'}">${fmtRp(m.endBal)}</td>
+      </tr>`;
+  }).join('');
+}
+
+function openCfMonthDrawer(idx) {
+  const m = STATE.cfTimeline[idx];
+  if (!m) return;
+
+  const opsOut = m.outPbf + m.outCogs + m.outOpex + m.outPajak;
+  const bankSection = m.isActual
+    ? `
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Posisi Saldo 5 Rekening Akhir ${m.month}</div>
+        <div class="divide-y divide-slate-100 text-xs">
+          ${DATA.bank_balances.map(b => `
+            <div class="px-4 py-2.5 flex justify-between">
+              <span class="font-semibold text-slate-700">${b.bank}</span>
+              <span class="num font-bold text-slate-900">${fmtRp(b[m.bankKey])}</span>
+            </div>`).join('')}
+          <div class="px-4 py-3 flex justify-between bg-slate-50 font-bold text-slate-900">
+            <span>Total Saldo Kas &amp; Bank</span>
+            <span class="num">${fmtRp(m.endBal)}</span>
+          </div>
+        </div>
+      </div>`
+    : `
+      <div class="card overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Rincian Angsuran KI BCA (5 Tahap) — ${m.month}</div>
+        <div class="divide-y divide-slate-100 text-xs">
+          <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Tahap 1 — Pokok + Bunga</span><span class="num font-semibold">${fmtRp(DATA.ki_meta.pokok_t1 + (m.bungaT1 || 0))}</span></div>
+          <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Tahap 2–5 (4 &times;) — Pokok + Bunga</span><span class="num font-semibold">${fmtRp(4 * (DATA.ki_meta.pokok_t2_each + (m.bungaT2Each || 0)))}</span></div>
+          <div class="px-4 py-2.5 flex justify-between bg-slate-50 font-bold"><span>Total Pokok (Pendanaan)</span><span class="num text-blue-900">${fmtRp(m.kiPokok)}</span></div>
+          <div class="px-4 py-2.5 flex justify-between bg-amber-50/70 font-bold text-amber-800"><span>Total Bunga (Operasi/Keuangan)</span><span class="num">${fmtRp(m.kiBunga)}</span></div>
+        </div>
+      </div>`;
+
+  const body = `
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Penerimaan</div><div class="num text-sm font-bold text-emerald-700 mt-1">${fmtRp(m.totalIn)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Pengeluaran</div><div class="num text-sm font-bold text-rose-600 mt-1">${fmtRp(m.totalOut)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Saldo Kas Akhir</div><div class="num text-sm font-bold ${m.endBal >= 0 ? 'text-slate-900' : 'text-rose-700'} mt-1">${fmtRp(m.endBal)}</div></div>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Rincian Komponen Arus Kas — ${m.month}</div>
+      <div class="divide-y divide-slate-100 text-xs">
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">Penerimaan Operasional (Piutang, Kasir, Parkir)</span><span class="num font-semibold text-emerald-700">${fmtRp(m.inOps)}</span></div>
+        ${m.bpjsIn > 0 ? `<div class="px-4 py-2.5 flex justify-between bg-emerald-50/60"><span class="font-semibold text-emerald-800">Pencairan Piutang BPJS Kesehatan Nov</span><span class="num font-bold text-emerald-700">${fmtRp(m.bpjsIn)}</span></div>` : ''}
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) Pelunasan Utang Farmasi (PBF)</span><span class="num">${fmtRp(-m.outPbf)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) COGS Medis (Jasmed, Gizi, BHP, Lab)</span><span class="num">${fmtRp(-m.outCogs)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) Beban Usaha (OPEX)</span><span class="num">${fmtRp(-m.outOpex)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) Setoran Pajak (PPN &amp; PPh)</span><span class="num">${fmtRp(-m.outPajak)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-amber-700">(-) Beban Bunga KI BCA</span><span class="num text-amber-700">${fmtRp(-m.kiBunga)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-blue-900">(-) Cicilan Pokok KI BCA (Pendanaan)</span><span class="num text-blue-900">${fmtRp(-m.kiPokok)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) Belanja Modal (CAPEX)</span><span class="num">${fmtRp(-m.capex)}</span></div>
+        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">(-) Transfer Pihak Berelasi (PT SSM)</span><span class="num">${fmtRp(-m.ssm)}</span></div>
+        <div class="px-4 py-3 flex justify-between bg-slate-50 font-bold">
+          <span>Arus Kas Bersih Bulan Ini (Ops Keluar: ${fmtM(opsOut)})</span>
+          <span class="num ${m.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(m.net)}</span>
+        </div>
+      </div>
+    </div>
+    ${bankSection}`;
+
+  openDrawer(
+    m.isActual ? 'Drill-Down Arus Kas Aktual' : 'Drill-Down Proyeksi Cashflow',
+    'Arus Kas — ' + m.month,
+    'San Medical Centre',
+    body
+  );
+}
+
+// ============================================================================
+// 6. TAB 3: AGING HUTANG (STANDARD PIE CHART + TOGGLEABLE TABLE)
+// ============================================================================
+function renderAp() {
+  const buckets = DATA.ap_buckets;
+  const grandTotal = buckets.reduce((s, b) => s + b.total, 0);
+  const grandInv = buckets.reduce((s, b) => s + b.inv_cnt, 0);
+  const curBucket = buckets[0] || { total: 0, inv_cnt: 0, vendor_cnt: 0 };
+  const odTotal = grandTotal - curBucket.total;
+  const odInv = grandInv - curBucket.inv_cnt;
+
+  // Dynamic KPI Cards
+  document.getElementById('ap-kpi-total').textContent = fmtRp(grandTotal);
+  document.getElementById('ap-kpi-total-sub').textContent = `${grandInv} faktur · ${DATA.ap_vendor_total_count} vendor aktif`;
+  document.getElementById('ap-kpi-cur').textContent = fmtRp(curBucket.total);
+  document.getElementById('ap-kpi-cur-pct').textContent = grandTotal ? fmtPct(curBucket.total / grandTotal * 100) : '0,0%';
+  document.getElementById('ap-kpi-cur-sub').textContent = `${curBucket.inv_cnt} faktur · ${curBucket.vendor_cnt} vendor`;
+  document.getElementById('ap-kpi-od').textContent = fmtRp(odTotal);
+  document.getElementById('ap-kpi-od-pct').textContent = grandTotal ? fmtPct(odTotal / grandTotal * 100) : '0,0%';
+  document.getElementById('ap-kpi-od-sub').textContent = `${odInv} faktur melewati jatuh tempo`;
+
+  const badge = document.getElementById('ap-data-badge');
+  const resetBtn = document.getElementById('btn-reset-ap-excel');
+  if (STATE.excelLoaded) {
+    badge.textContent = `Data Penuh Excel: ${DATA.ap_vendors.length} Vendor (${STATE.excelFileName})`;
+    badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+    resetBtn.classList.remove('hidden');
+  } else {
+    badge.textContent = `Ringkasan 15 Besar + Lainnya (Upload Excel utk ${DATA.ap_vendor_total_count} Vendor)`;
+    badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+    resetBtn.classList.add('hidden');
+  }
+
+  // Standard Pie Chart (cutout: 0)
+  if (CHARTS.ap) CHARTS.ap.destroy();
+  CHARTS.ap = new Chart(document.getElementById('chart-ap'), {
+    type: 'pie',
+    data: {
+      labels: buckets.map(b => b.label),
+      datasets: [{
+        data: buckets.map(b => b.total),
+        backgroundColor: buckets.map(b => b.color),
+        borderColor: '#FFFFFF',
+        borderWidth: 2,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: 0,
+      onClick: (evt, elems) => {
+        if (elems.length > 0) openApBucketDrawer(elems[0].index);
+      },
+      onHover: (evt, elems) => { evt.native.target.style.cursor = elems.length ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, font: { size: 11, family: 'Inter' } } },
+        tooltip: {
+          padding: 12,
+          callbacks: {
+            label: ctx => {
+              const b = buckets[ctx.dataIndex];
+              const pct = fmtPct(b.total / grandTotal * 100);
+              return ` ${b.label}: ${fmtRp(b.total)} (${pct})`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // 5 Clickable Aging Bucket Cards
+  document.getElementById('ap-bucket-cards').innerHTML = buckets.map((b, idx) => {
+    const pct = b.total / grandTotal * 100;
+    return `
+      <button onclick="openApBucketDrawer(${idx})" class="bucket-card card w-full p-4 text-left cursor-pointer group">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${b.color}"></span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${b.label}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${b.vendor_cnt} vendor &middot; ${b.inv_cnt} faktur</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <div class="num text-sm font-bold text-slate-900">${fmtRp(b.total)}</div>
+              <div class="num text-[11px] font-semibold text-slate-500">${fmtPct(pct)}</div>
+            </div>
+            <span class="text-slate-300 group-hover:text-slate-800 group-hover:translate-x-0.5 transition text-lg leading-none">&rsaquo;</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+          <div class="h-full rounded-full" style="width:${Math.max(pct, 1.5)}%; background-color:${b.color}"></div>
+        </div>
+      </button>`;
+  }).join('');
+
+  renderApTable();
+}
+
+function sortApTable(key) {
+  if (STATE.apSort.key === key) {
+    STATE.apSort.dir = STATE.apSort.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    STATE.apSort = { key, dir: key === 'name' ? 'asc' : 'desc' };
+  }
+  renderApTable();
+}
+
+function renderApTable() {
+  const q = (document.getElementById('ap-search')?.value || '').trim().toLowerCase();
+  const bf = document.getElementById('ap-bucket-filter')?.value || 'all';
+  let list = DATA.ap_vendors.filter(v => {
+    if (q && !v.name.toLowerCase().includes(q)) return false;
+    if (bf !== 'all' && !(v[bf] > 0)) return false;
+    return true;
+  });
+
+  const { key, dir } = STATE.apSort;
+  list = [...list].sort((a, b) => {
+    const cmp = key === 'name' ? a.name.localeCompare(b.name) : (a[key] - b[key]);
+    return dir === 'asc' ? cmp : -cmp;
+  });
+
+  const tbody = document.getElementById('ap-table-body');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada vendor yang cocok dengan filter / pencarian.</td></tr>';
+    return;
+  }
+  const sum = (f) => list.reduce((s, x) => s + x[f], 0);
+  tbody.innerHTML = list.map(v => {
+    const idx = DATA.ap_vendors.indexOf(v);
+    const isAgg = !STATE.excelLoaded && v.name.startsWith('Vendor Lainnya');
+    return `
+      <tr onclick="openApVendorDrawer(${idx})" class="ledger-row cursor-pointer ${isAgg ? 'bg-amber-50/40' : ''}">
+        <td class="py-3 px-4 text-left font-semibold ${isAgg ? 'text-amber-900' : 'text-slate-900'}">${v.name}</td>
+        <td class="py-3 px-3 text-center num text-slate-600">${v.cnt}</td>
+        <td class="py-3 px-3 num text-slate-700">${v.cur ? fmtRp(v.cur) : '-'}</td>
+        <td class="py-3 px-3 num text-slate-700">${v.d30 ? fmtRp(v.d30) : '-'}</td>
+        <td class="py-3 px-3 num text-amber-700">${v.d60 ? fmtRp(v.d60) : '-'}</td>
+        <td class="py-3 px-3 num text-orange-700">${v.d90 ? fmtRp(v.d90) : '-'}</td>
+        <td class="py-3 px-3 num text-rose-700">${v.d90p ? fmtRp(v.d90p) : '-'}</td>
+        <td class="py-3 px-4 num font-bold text-slate-900">${fmtRp(v.total)}</td>
+      </tr>`;
+  }).join('') + `
+    <tr class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
+      <td class="py-3 px-4 text-left">Total (${list.length} baris)</td>
+      <td class="py-3 px-3 text-center num">${sum('cnt')}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('cur'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d30'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d60'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d90'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d90p'))}</td>
+      <td class="py-3 px-4 num">${fmtRp(sum('total'))}</td>
+    </tr>`;
+}
+
+function openApVendorDrawer(idx) {
+  const v = DATA.ap_vendors[idx];
+  if (!v) return;
+  const odTot = v.d30 + v.d60 + v.d90 + v.d90p;
+  const isAgg = !STATE.excelLoaded && v.name.startsWith('Vendor Lainnya');
+  const aggBanner = isAgg ? `
+    <div class="card p-4 bg-blue-50/70 border-blue-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-xs text-blue-900">Baris ini adalah gabungan 17 vendor sisanya. Muat file Excel <strong>GABUNGAN_...V6.xlsx</strong> untuk menampilkan ke-17 vendor beserta seluruh fakturnya secara terpisah.</div>
+      <button onclick="closeDrawer(); triggerExcelUpload();" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold shrink-0 cursor-pointer">Muat Excel Lengkap</button>
+    </div>` : '';
+  const body = `
+    ${aggBanner}
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Hutang</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(v.total)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Belum JT</div><div class="num text-sm font-bold text-blue-900 mt-1">${fmtRp(v.cur)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Overdue</div><div class="num text-sm font-bold text-rose-600 mt-1">${fmtRp(odTot)}</div></div>
+    </div>
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Daftar Faktur Terbuka (${v.invs.length} ditampilkan dari ${v.cnt} Faktur)</div>
+      <div class="divide-y divide-slate-100">
+        ${v.invs.map(inv => `
+          <div class="p-4 flex items-start justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 break-all">${inv.no}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Tgl: ${inv.tgl} &middot; JT: ${inv.jt}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="num font-bold text-slate-900">${fmtRp(inv.saldo)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${inv.od <= 0 ? 'bg-blue-50 text-blue-800' : 'bg-rose-50 text-rose-700'}">
+                ${inv.od <= 0 ? 'Belum JT (' + Math.abs(inv.od) + 'h)' : 'Lewat ' + inv.od + ' hr'}
+              </span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  openDrawer('Drill-Down Vendor', v.name, 'Posisi per 30 November 2026 · San Medical Centre', body);
+}
+
+function openApBucketDrawer(idx) {
+  const b = DATA.ap_buckets[idx];
+  if (!b) return;
+  const maxV = Math.max(...b.vendors.map(v => v.total), 1);
+
+  const body = `
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Kategori</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(b.total)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Jumlah Faktur</div><div class="num text-sm font-bold text-slate-900 mt-1">${b.inv_cnt} Faktur</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Jumlah Vendor</div><div class="num text-sm font-bold text-slate-900 mt-1">${b.vendor_cnt} Vendor</div></div>
+    </div>
+
+    <div class="card p-5 space-y-3.5">
+      <div class="text-xs font-bold text-slate-800">Top Vendor di Kategori Ini</div>
+      ${b.vendors.map(v => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <span class="font-semibold text-slate-800 truncate">${v.name} <span class="text-slate-400 font-normal">(${v.cnt} fkt)</span></span>
+            <span class="num font-bold text-slate-900 shrink-0">${fmtRp(v.total)}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${(v.total / maxV * 100).toFixed(1)}%; background-color:${b.color}"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Daftar Faktur Terbesar di Kategori Ini</div>
+      <div class="divide-y divide-slate-100">
+        ${b.invs.map(inv => `
+          <div class="p-4 flex items-start justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 break-all">${inv.no}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${inv.vendor} &middot; JT: ${inv.jt}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="num font-bold text-slate-900">${fmtRp(inv.saldo)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${inv.od <= 0 ? 'bg-blue-50 text-blue-800' : 'bg-rose-50 text-rose-700'}">
+                ${inv.od <= 0 ? 'Belum JT (' + Math.abs(inv.od) + 'h)' : 'Lewat ' + inv.od + ' hr'}
+              </span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  openDrawer('Drill-Down Aging Hutang', b.label, 'Posisi per 30 November 2026 · San Medical Centre', body);
+}
+
+// ============================================================================
+// 7. TAB 4: AGING PIUTANG (STANDARD PIE CHART — NO TABLE!)
+// ============================================================================
+function renderAr() {
+  const incBpjs = document.getElementById('ar-bpjs-toggle').checked;
+  const bpjsSlice = {
+    key: 'bpjs',
+    label: 'BPJS Kesehatan Nov (0–30 Hr)',
+    color: '#059669',
+    total: DATA.bpjs_nov_receivable,
+    inv_cnt: 1,
+    cust_cnt: 1,
+    isBpjs: true
+  };
+
+  const slices = incBpjs ? [bpjsSlice, ...DATA.ar_buckets] : [...DATA.ar_buckets];
+  const grandTotal = slices.reduce((s, x) => s + x.total, 0);
+  const curTotal = incBpjs ? (DATA.bpjs_nov_receivable + DATA.ar_buckets[0].total) : DATA.ar_buckets[0].total;
+  const odTotal = DATA.ar_buckets[1].total + DATA.ar_buckets[2].total;
+  const odInv = DATA.ar_buckets[1].inv_cnt + DATA.ar_buckets[2].inv_cnt;
+  const totalInv = DATA.ar_buckets.reduce((s, b) => s + b.inv_cnt, 0);
+
+  // Update 3 KPI Cards
+  document.getElementById('ar-kpi-total').textContent = fmtRp(grandTotal);
+  document.getElementById('ar-kpi-total-sub').textContent = incBpjs
+    ? `Termasuk klaim JKN Nov Rp 4,20 M · ${DATA.ar_cust_total_count} penjamin`
+    : `${totalInv} invoice · ${DATA.ar_cust_total_count} penjamin korporasi/asuransi`;
+
+  document.getElementById('ar-kpi-cur').textContent = fmtRp(curTotal);
+  document.getElementById('ar-kpi-cur-pct').textContent = grandTotal ? fmtPct(curTotal / grandTotal * 100) : '0,0%';
+  document.getElementById('ar-kpi-cur-sub').textContent = incBpjs ? `BPJS Nov + ${DATA.ar_buckets[0].inv_cnt} inv korporasi` : `${DATA.ar_buckets[0].inv_cnt} invoice lancar`;
+  document.getElementById('ar-kpi-od').textContent = fmtRp(odTotal);
+  document.getElementById('ar-kpi-od-pct').textContent = grandTotal ? fmtPct(odTotal / grandTotal * 100) : '0,0%';
+  document.getElementById('ar-kpi-od-sub').textContent = `${odInv} invoice · Prioritas penagihan`;
+
+  const badge = document.getElementById('ar-data-badge');
+  const resetBtn = document.getElementById('btn-reset-ar-excel');
+  if (STATE.excelLoaded) {
+    badge.textContent = `Data Penuh Excel: ${DATA.ar_customers.length} Penjamin (${STATE.excelFileName})`;
+    badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+    resetBtn.classList.remove('hidden');
+  } else {
+    badge.textContent = `Ringkasan 15 Besar + Lainnya (Upload Excel utk ${DATA.ar_cust_total_count} Penjamin)`;
+    badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+    resetBtn.classList.add('hidden');
+  }
+
+  // Standard Pie Chart (cutout: 0)
+  if (CHARTS.ar) CHARTS.ar.destroy();
+  CHARTS.ar = new Chart(document.getElementById('chart-ar'), {
+    type: 'pie',
+    data: {
+      labels: slices.map(s => s.label),
+      datasets: [{
+        data: slices.map(s => s.total),
+        backgroundColor: slices.map(s => s.color),
+        borderColor: '#FFFFFF',
+        borderWidth: 2,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: 0,
+      onClick: (evt, elems) => {
+        if (elems.length > 0) openArBucketDrawer(slices[elems[0].index]);
+      },
+      onHover: (evt, elems) => { evt.native.target.style.cursor = elems.length ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, font: { size: 11, family: 'Inter' } } },
+        tooltip: {
+          padding: 12,
+          callbacks: {
+            label: ctx => {
+              const s = slices[ctx.dataIndex];
+              const pct = fmtPct(s.total / grandTotal * 100);
+              return ` ${s.label}: ${fmtRp(s.total)} (${pct})`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Clickable Aging Bucket Cards (NO Table)
+  document.getElementById('ar-bucket-cards').innerHTML = slices.map((s, idx) => {
+    const pct = s.total / grandTotal * 100;
+    const subText = s.isBpjs ? 'Akrual Billing RJ & RI Nov 2026' : `${s.cust_cnt} penjamin &middot; ${s.inv_cnt} invoice`;
+    return `
+      <button onclick="openArBucketDrawerByIdx(${idx})" class="bucket-card card w-full p-4 text-left cursor-pointer group">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${s.color}"></span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate">${s.label}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${subText}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <div class="num text-sm font-bold text-slate-900">${fmtRp(s.total)}</div>
+              <div class="num text-[11px] font-semibold text-slate-500">${fmtPct(pct)}</div>
+            </div>
+            <span class="text-slate-300 group-hover:text-slate-800 group-hover:translate-x-0.5 transition text-lg leading-none">&rsaquo;</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+          <div class="h-full rounded-full" style="width:${Math.max(pct, 2)}%; background-color:${s.color}"></div>
+        </div>
+      </button>`;
+  }).join('');
+
+  // Store active slices for card click
+  STATE.activeArSlices = slices;
+  renderArTable();
+}
+
+function sortArTable(key) {
+  if (STATE.arSort.key === key) {
+    STATE.arSort.dir = STATE.arSort.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    STATE.arSort = { key, dir: key === 'name' ? 'asc' : 'desc' };
+  }
+  renderArTable();
+}
+
+function renderArTable() {
+  const incBpjs = document.getElementById('ar-bpjs-toggle').checked;
+  const q = (document.getElementById('ar-search')?.value || '').trim().toLowerCase();
+  const bf = document.getElementById('ar-bucket-filter')?.value || 'all';
+  const baseRows = incBpjs
+    ? [{ name: 'BPJS Kesehatan (Billing Nov 2026)', cnt: 1, d30: DATA.bpjs_nov_receivable, d60: 0, d90: 0, total: DATA.bpjs_nov_receivable, isBpjs: true }, ...DATA.ar_customers]
+    : [...DATA.ar_customers];
+
+  let list = baseRows.filter(c => {
+    if (q && !c.name.toLowerCase().includes(q)) return false;
+    if (bf !== 'all' && !(c[bf] > 0)) return false;
+    return true;
+  });
+
+  const { key, dir } = STATE.arSort;
+  list = [...list].sort((a, b) => {
+    const cmp = key === 'name' ? a.name.localeCompare(b.name) : (a[key] - b[key]);
+    return dir === 'asc' ? cmp : -cmp;
+  });
+
+  const tbody = document.getElementById('ar-table-body');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada penjamin yang cocok dengan filter / pencarian.</td></tr>';
+    return;
+  }
+  const sum = (f) => list.reduce((s, x) => s + x[f], 0);
+  tbody.innerHTML = list.map(c => {
+    const isAgg = !STATE.excelLoaded && c.name.startsWith('Penjamin Lainnya');
+    const clickAttr = c.isBpjs
+      ? `openArBucketDrawer({ isBpjs: true, label: 'BPJS Kesehatan Nov (0–30 Hr)' })`
+      : `openArCustomerDrawer(${DATA.ar_customers.indexOf(c)})`;
+    return `
+      <tr onclick="${clickAttr}" class="ledger-row cursor-pointer ${c.isBpjs ? 'bg-emerald-50/40' : (isAgg ? 'bg-amber-50/40' : '')}">
+        <td class="py-3 px-4 text-left font-semibold ${c.isBpjs ? 'text-emerald-800' : (isAgg ? 'text-amber-900' : 'text-slate-900')}">${c.name}</td>
+        <td class="py-3 px-3 text-center num text-slate-600">${c.isBpjs ? 'Klaim' : c.cnt}</td>
+        <td class="py-3 px-3 num text-slate-700">${c.d30 ? fmtRp(c.d30) : '-'}</td>
+        <td class="py-3 px-3 num text-amber-700">${c.d60 ? fmtRp(c.d60) : '-'}</td>
+        <td class="py-3 px-3 num text-rose-700">${c.d90 ? fmtRp(c.d90) : '-'}</td>
+        <td class="py-3 px-4 num font-bold text-slate-900">${fmtRp(c.total)}</td>
+      </tr>`;
+  }).join('') + `
+    <tr class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
+      <td class="py-3 px-4 text-left">Total (${list.length} baris)</td>
+      <td class="py-3 px-3 text-center num">${sum('cnt')}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d30'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d60'))}</td>
+      <td class="py-3 px-3 num">${fmtRp(sum('d90'))}</td>
+      <td class="py-3 px-4 num">${fmtRp(sum('total'))}</td>
+    </tr>`;
+}
+
+function openArCustomerDrawer(idx) {
+  const c = DATA.ar_customers[idx];
+  if (!c) return;
+  const odTot = c.d60 + c.d90;
+  const isAgg = !STATE.excelLoaded && c.name.startsWith('Penjamin Lainnya');
+  const aggBanner = isAgg ? `
+    <div class="card p-4 bg-emerald-50/70 border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-xs text-emerald-950">Baris ini adalah gabungan 90 penjamin sisanya. Muat file Excel <strong>GABUNGAN_...V6.xlsx</strong> untuk menampilkan seluruh 105 penjamin beserta semua invoicenya secara utuh.</div>
+      <button onclick="closeDrawer(); triggerExcelUpload();" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0 cursor-pointer">Muat Excel Lengkap</button>
+    </div>` : '';
+  const body = `
+    ${aggBanner}
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Piutang</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(c.total)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">0–30 Hari</div><div class="num text-sm font-bold text-emerald-700 mt-1">${fmtRp(c.d30)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">&gt;30 Hari</div><div class="num text-sm font-bold text-rose-600 mt-1">${fmtRp(odTot)}</div></div>
+    </div>
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Daftar Invoice Terbuka (${c.invs.length} ditampilkan dari ${c.cnt} Invoice)</div>
+      <div class="divide-y divide-slate-100">
+        ${c.invs.map(inv => `
+          <div class="p-4 flex items-start justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 break-all">${inv.no}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Tgl Invoice: ${inv.tgl}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="num font-bold text-slate-900">${fmtRp(inv.saldo)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">Umur ${inv.age} hari</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  openDrawer('Drill-Down Penjamin', c.name, 'Posisi per 30 November 2026 · San Medical Centre', body);
+}
+
+function openArBucketDrawerByIdx(idx) {
+  if (STATE.activeArSlices && STATE.activeArSlices[idx]) {
+    openArBucketDrawer(STATE.activeArSlices[idx]);
+  }
+}
+
+function openArBucketDrawer(s) {
+  if (s.isBpjs) {
+    const body = `
+      <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Klaim JKN Baru</span>
+          <span class="text-xs text-slate-400">Periode November 2026</span>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Total Akrual Klaim BPJS Kesehatan</div>
+          <div class="num text-2xl font-bold text-emerald-700 mt-1">${fmtRp(DATA.bpjs_nov_receivable)}</div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Berasal dari tagihan billing layanan <strong>Rawat Inap &amp; Rawat Jalan November 2026</strong> di San Medical Centre. Pencairan klaim diperkirakan masuk pada <strong>Januari 2027</strong> dan dapat disimulasikan langsung pengaruhnya terhadap likuiditas pada tab Proyeksi Cashflow.
+        </p>
+        <button onclick="closeDrawer(); switchTab('cf');" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+          Simulasikan Pencairan BPJS di Proyeksi Cashflow &rarr;
+        </button>
+      </div>`;
+    openDrawer('Drill-Down Piutang BPJS', s.label, 'San Medical Centre · Posisi 30 Nov 2026', body);
+    return;
+  }
+
+  const maxC = Math.max(...s.customers.map(c => c.total), 1);
+  const body = `
+    <div class="grid grid-cols-3 gap-3">
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Total Kategori</div><div class="num text-sm font-bold text-slate-900 mt-1">${fmtRp(s.total)}</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Jumlah Invoice</div><div class="num text-sm font-bold text-slate-900 mt-1">${s.inv_cnt} Invoice</div></div>
+      <div class="card p-3.5"><div class="text-[11px] text-slate-500">Jumlah Penjamin</div><div class="num text-sm font-bold text-slate-900 mt-1">${s.cust_cnt} Penjamin</div></div>
+    </div>
+
+    <div class="card p-5 space-y-3.5">
+      <div class="text-xs font-bold text-slate-800">Top Penjamin / Asuransi di Kategori Ini</div>
+      ${s.customers.map(c => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <span class="font-semibold text-slate-800 truncate">${c.name} <span class="text-slate-400 font-normal">(${c.cnt} inv)</span></span>
+            <span class="num font-bold text-slate-900 shrink-0">${fmtRp(c.total)}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${(c.total / maxC * 100).toFixed(1)}%; background-color:${s.color}"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">Daftar Invoice Terbesar di Kategori Ini</div>
+      <div class="divide-y divide-slate-100">
+        ${s.invs.map(inv => `
+          <div class="p-4 flex items-start justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 break-all">${inv.no}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${inv.cust} &middot; Tgl: ${inv.tgl}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="num font-bold text-slate-900">${fmtRp(inv.saldo)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">Umur ${inv.age} hari</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  openDrawer('Drill-Down Aging Piutang', s.label, 'Posisi per 30 November 2026 · San Medical Centre', body);
+}
+
+// ============================================================================
+// 8. CLIENT-SIDE EXCEL IMPORTER (LOAD ALL VENDORS & CUSTOMERS) + CSV EXPORT
+// ============================================================================
+function triggerExcelUpload() {
+  const input = document.getElementById('excel-file-input');
+  input.value = '';
+  input.click();
+}
+
+function parseExcelNum(val) {
+  if (typeof val === 'number') return isFinite(val) ? val : 0;
+  if (val === null || val === undefined) return 0;
+  let s = String(val).trim().replace(/Rp\.?/gi, '').replace(/\s+/g, '');
+  if (!s || s === '-') return 0;
+  const neg = s.startsWith('(') && s.endsWith(')');
+  if (neg) s = s.slice(1, -1);
+  // Handle Indonesian thousands/decimal separators
+  if (s.includes('.') && s.includes(',')) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.includes('.') && /^\-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, '');
+  } else if (s.includes(',')) {
+    if (/^\-?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
+    else s = s.replace(',', '.');
+  }
+  const n = Number(s);
+  return isNaN(n) ? 0 : (neg ? -n : n);
+}
+
+function parseExcelDate(val) {
+  if (!val) return null;
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return new Date(val.getFullYear(), val.getMonth(), val.getDate());
+  }
+  if (typeof val === 'number' && val > 20000 && val < 80000 && typeof XLSX !== 'undefined') {
+    const d = XLSX.SSF.parse_date_code(val);
+    if (d && d.y && d.m && d.d) return new Date(d.y, d.m - 1, d.d);
+  }
+  const s = String(val).trim();
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
+  if (m) {
+    const yr = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    return new Date(yr, Number(m[2]) - 1, Number(m[1]));
+  }
+  const parsed = new Date(s);
+  return isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+}
+
+function fmtIso(d) {
+  if (!d) return '-';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function findHeaderRow(rows, mustMatch) {
+  const limit = Math.min(rows.length, 15);
+  for (let i = 0; i < limit; i++) {
+    const joined = (rows[i] || []).map(c => String(c || '').toLowerCase()).join(' | ');
+    if (mustMatch.some(k => joined.includes(k))) return i;
+  }
+  return 0;
+}
+
+function findColIdx(headers, includeList, excludeList = []) {
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i];
+    if (excludeList.some(ex => h.includes(ex))) continue;
+    if (includeList.some(inc => h.includes(inc))) return i;
+  }
+  return -1;
+}
+
+function handleExcelUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') {
+    showToast('Library pembaca Excel belum siap. Pastikan koneksi internet aktif.', 'error');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+      const names = wb.SheetNames;
+      const asOf = new Date(2026, 10, 30); // Cutoff 30 November 2026
+      let loadedAp = 0, loadedAr = 0;
+
+      // 1. Parse BUKU_MUTASI_HUTANG (prioritaskan sheet faktur, bukan rekap PER_VENDOR)
+      const apSheetName = names.find(n => n.toUpperCase().trim() === 'BUKU_MUTASI_HUTANG')
+        || names.find(n => n.toUpperCase().includes('BUKU_MUTASI_HUTANG'))
+        || names.find(n => n.toUpperCase().includes('MUTASI_HUTANG') && !n.toUpperCase().includes('PER_VENDOR'))
+        || names.find(n => n.toUpperCase().includes('HUTANG'));
+      if (apSheetName) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[apSheetName], { header: 1, raw: true, defval: '' });
+        const hIdx = findHeaderRow(rows, ['vendor_supplier', 'vendor', 'supplier', 'pemasok', 'no_faktur']);
+        const headers = (rows[hIdx] || []).map(c => String(c || '').trim().toLowerCase());
+
+        const iVendor = findColIdx(headers, ['vendor_supplier', 'vendor', 'supplier', 'pemasok', 'nama']);
+        const iNo = findColIdx(headers, ['no_faktur', 'faktur', 'no_inv', 'invoice', 'dokumen', 'no.']);
+        const iTgl = findColIdx(headers, ['tanggal', 'tgl', 'date'], ['jt', 'jatuh', 'tempo', 'bayar', 'lunas']);
+        const iJt = findColIdx(headers, ['jatuh_tempo', 'jatuh tempo', 'tgl_jt', 'tgl jt', 'jt', 'due']);
+        const iSaldo = findColIdx(headers, ['saldo_hutang', 'saldo', 'sisa', 'outstanding']);
+        const iBeli = findColIdx(headers, ['pembelian_final', 'final', 'pembelian', 'tagihan', 'total', 'nilai'], ['bayar', 'diskon', 'ppn']);
+        const iBayar = findColIdx(headers, ['pbf_final', 'pembayaran', 'bayar', 'lunas', 'paid']);
+
+        if (iVendor >= 0) {
+          const vMap = new Map();
+          const bMeta = [
+            { key: 'cur', label: 'Belum Jatuh Tempo', color: '#1E3A8A' },
+            { key: 'd30', label: 'Lewat JT 1–30 Hari', color: '#0EA5E9' },
+            { key: 'd60', label: 'Lewat JT 31–60 Hari', color: '#F59E0B' },
+            { key: 'd90', label: 'Lewat JT 61–90 Hari', color: '#F97316' },
+            { key: 'd90p', label: 'Lewat JT >90 Hari', color: '#E11D48' }
+          ];
+          const bState = Object.fromEntries(bMeta.map(b => [b.key, { ...b, total: 0, inv_cnt: 0, vMap: new Map(), invs: [] }]));
+
+          for (let r = hIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || !row.length) continue;
+            const rawVendor = String(row[iVendor] || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!rawVendor || /^total|^jumlah/i.test(rawVendor)) continue;
+
+            let saldo = iSaldo >= 0 ? parseExcelNum(row[iSaldo]) : 0;
+            if (iSaldo < 0 && iBeli >= 0) {
+              saldo = parseExcelNum(row[iBeli]) - (iBayar >= 0 ? parseExcelNum(row[iBayar]) : 0);
+            }
+            if (saldo <= 1) continue;
+
+            const tglD = iTgl >= 0 ? parseExcelDate(row[iTgl]) : null;
+            const jtD = (iJt >= 0 ? parseExcelDate(row[iJt]) : null) || (tglD ? new Date(tglD.getTime() + 30 * 86400000) : null);
+            const od = jtD ? Math.floor((asOf - jtD) / 86400000) : 0;
+            const bKey = od <= 0 ? 'cur' : (od <= 30 ? 'd30' : (od <= 60 ? 'd60' : (od <= 90 ? 'd90' : 'd90p')));
+            const invNo = String((iNo >= 0 ? row[iNo] : '') || 'Faktur Tanpa Nomor').trim();
+
+            if (!vMap.has(rawVendor)) {
+              vMap.set(rawVendor, { name: rawVendor, cnt: 0, cur: 0, d30: 0, d60: 0, d90: 0, d90p: 0, total: 0, invs: [] });
+            }
+            const vObj = vMap.get(rawVendor);
+            vObj.cnt += 1;
+            vObj[bKey] += saldo;
+            vObj.total += saldo;
+            vObj.invs.push({ no: invNo, tgl: fmtIso(tglD), jt: fmtIso(jtD), od, saldo });
+
+            const bObj = bState[bKey];
+            bObj.total += saldo;
+            bObj.inv_cnt += 1;
+            const bv = bObj.vMap.get(rawVendor) || { name: rawVendor, cnt: 0, total: 0 };
+            bv.cnt += 1;
+            bv.total += saldo;
+            bObj.vMap.set(rawVendor, bv);
+            bObj.invs.push({ vendor: rawVendor, no: invNo, jt: fmtIso(jtD), od, saldo });
+          }
+
+          if (vMap.size > 0) {
+            DATA.ap_vendors = Array.from(vMap.values()).map(v => {
+              v.invs.sort((a, b) => b.saldo - a.saldo);
+              return v;
+            }).sort((a, b) => b.total - a.total);
+            DATA.ap_vendor_total_count = DATA.ap_vendors.length;
+            DATA.ap_buckets = bMeta.map(m => {
+              const b = bState[m.key];
+              return {
+                key: b.key, label: b.label, color: b.color, total: b.total, inv_cnt: b.inv_cnt,
+                vendor_cnt: b.vMap.size,
+                vendors: Array.from(b.vMap.values()).sort((a, x) => x.total - a.total).slice(0, 8),
+                invs: b.invs.sort((a, x) => x.saldo - a.saldo).slice(0, 15)
+              };
+            });
+            loadedAp = DATA.ap_vendors.length;
+          }
+        }
+      }
+
+      // 2. Parse BUKU_MUTASI_PIUTANG (prioritaskan sheet invoice, bukan rekap PER_CUSTOMER)
+      const arSheetName = names.find(n => n.toUpperCase().trim() === 'BUKU_MUTASI_PIUTANG')
+        || names.find(n => n.toUpperCase().includes('BUKU_MUTASI_PIUTANG'))
+        || names.find(n => n.toUpperCase().includes('MUTASI_PIUTANG') && !n.toUpperCase().includes('PER_CUSTOMER'))
+        || names.find(n => n.toUpperCase().includes('PIUTANG'));
+      if (arSheetName) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[arSheetName], { header: 1, raw: true, defval: '' });
+        const hIdx = findHeaderRow(rows, ['nama_asuransi', 'no_invoice', 'customer', 'penjamin', 'asuransi']);
+        const headers = (rows[hIdx] || []).map(c => String(c || '').trim().toLowerCase());
+
+        const iCust = findColIdx(headers, ['nama_asuransi', 'asuransi', 'customer', 'penjamin', 'perusahaan', 'nama'], ['pembayar']);
+        const iNo = findColIdx(headers, ['no_invoice_clean', 'no_invoice', 'invoice', 'no_inv', 'no inv', 'faktur', 'dokumen', 'no.'], ['tgl', 'tanggal']);
+        const iTglInv = findColIdx(headers, ['tgl_invoice', 'tanggal_invoice', 'tgl invoice', 'tanggal invoice']);
+        const iTglFallback = findColIdx(headers, ['tgl_transaksi', 'tgl', 'tanggal', 'date'], ['bayar', 'lunas', 'terima', 'jt', 'jatuh']);
+        const iSaldo = findColIdx(headers, ['saldo_piutang', 'saldo', 'sisa', 'outstanding']);
+        const iJual = findColIdx(headers, ['penjualan_inv', 'penjualan', 'tagihan', 'total', 'nilai', 'jumlah'], ['terima', 'bayar']);
+        const iTerima = findColIdx(headers, ['penerimaan_piutang', 'penerimaan', 'bayar', 'lunas', 'paid']);
+
+        if (iCust >= 0) {
+          const cMap = new Map();
+          const bMeta = [
+            { key: 'd30', label: '0–30 Hari (Korporasi/Asuransi)', color: '#1E3A8A' },
+            { key: 'd60', label: '31–60 Hari', color: '#F59E0B' },
+            { key: 'd90', label: '61–90 Hari', color: '#E11D48' }
+          ];
+          const bState = Object.fromEntries(bMeta.map(b => [b.key, { ...b, total: 0, inv_cnt: 0, cMap: new Map(), invs: [] }]));
+
+          for (let r = hIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || !row.length) continue;
+            const rawCust = String(row[iCust] || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!rawCust || /^total|^jumlah/i.test(rawCust)) continue;
+
+            let saldo = iSaldo >= 0 ? parseExcelNum(row[iSaldo]) : 0;
+            if (iSaldo < 0 && iJual >= 0) {
+              saldo = parseExcelNum(row[iJual]) - (iTerima >= 0 ? parseExcelNum(row[iTerima]) : 0);
+            }
+            if (saldo <= 1) continue;
+
+            const tglD = (iTglInv >= 0 ? parseExcelDate(row[iTglInv]) : null)
+              || (iTglFallback >= 0 ? parseExcelDate(row[iTglFallback]) : null);
+            const age = tglD ? Math.max(0, Math.floor((asOf - tglD) / 86400000)) : 0;
+            const bKey = age <= 30 ? 'd30' : (age <= 60 ? 'd60' : 'd90');
+            const invNo = String((iNo >= 0 ? row[iNo] : '') || 'Invoice Tanpa Nomor').trim();
+
+            if (!cMap.has(rawCust)) {
+              cMap.set(rawCust, { name: rawCust, cnt: 0, d30: 0, d60: 0, d90: 0, total: 0, invs: [] });
+            }
+            const cObj = cMap.get(rawCust);
+            cObj.cnt += 1;
+            cObj[bKey] += saldo;
+            cObj.total += saldo;
+            cObj.invs.push({ no: invNo, tgl: fmtIso(tglD), age, saldo });
+
+            const bObj = bState[bKey];
+            bObj.total += saldo;
+            bObj.inv_cnt += 1;
+            const bc = bObj.cMap.get(rawCust) || { name: rawCust, cnt: 0, total: 0 };
+            bc.cnt += 1;
+            bc.total += saldo;
+            bObj.cMap.set(rawCust, bc);
+            bObj.invs.push({ cust: rawCust, no: invNo, tgl: fmtIso(tglD), age, saldo });
+          }
+
+          if (cMap.size > 0) {
+            DATA.ar_customers = Array.from(cMap.values()).map(c => {
+              c.invs.sort((a, b) => b.saldo - a.saldo);
+              return c;
+            }).sort((a, b) => b.total - a.total);
+            DATA.ar_cust_total_count = DATA.ar_customers.length;
+            DATA.ar_buckets = bMeta.map(m => {
+              const b = bState[m.key];
+              return {
+                key: b.key, label: b.label, color: b.color, total: b.total, inv_cnt: b.inv_cnt,
+                cust_cnt: b.cMap.size,
+                customers: Array.from(b.cMap.values()).sort((a, x) => x.total - a.total).slice(0, 8),
+                invs: b.invs.sort((a, x) => x.saldo - a.saldo).slice(0, 15)
+              };
+            });
+            loadedAr = DATA.ar_customers.length;
+          }
+        }
+      }
+
+      if (!loadedAp && !loadedAr) {
+        showToast('Sheet BUKU_MUTASI_HUTANG / BUKU_MUTASI_PIUTANG tidak ditemukan atau kolom tidak terbaca.', 'error');
+        return;
+      }
+
+      STATE.excelLoaded = true;
+      STATE.excelFileName = file.name;
+      if (STATE.tab === 'ap' && !STATE.tablesOpen.ap) toggleTable('ap');
+      if (STATE.tab === 'ar' && !STATE.tablesOpen.ar) toggleTable('ar');
+      renderAp();
+      renderAr();
+      showToast(`Berhasil memuat penuh: ${loadedAp} vendor & ${loadedAr} penjamin/customer dari ${file.name}.`, 'success');
+    } catch (err) {
+      showToast('Gagal membaca file Excel: ' + (err.message || err), 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function resetExcelAging() {
+  const copy = JSON.parse(JSON.stringify(DEFAULT_AGING));
+  DATA.ap_buckets = copy.ap_buckets;
+  DATA.ap_vendors = copy.ap_vendors;
+  DATA.ap_vendor_total_count = copy.ap_vendor_total_count;
+  DATA.ar_buckets = copy.ar_buckets;
+  DATA.ar_customers = copy.ar_customers;
+  DATA.ar_cust_total_count = copy.ar_cust_total_count;
+  STATE.excelLoaded = false;
+  STATE.excelFileName = '';
+  renderAp();
+  renderAr();
+  showToast('Data aging dikembalikan ke ringkasan bawaan.', 'info');
+}
+
+function exportAgingCsv(type) {
+  let rows = [];
+  let filename = '';
+  if (type === 'ap') {
+    filename = 'Aging_Hutang_San_Medical_Centre.csv';
+    rows.push(['Vendor', 'Faktur', 'Belum JT', '1-30 Hari', '31-60 Hari', '61-90 Hari', '>90 Hari', 'Total Hutang']);
+    DATA.ap_vendors.forEach(v => rows.push([v.name, v.cnt, v.cur, v.d30, v.d60, v.d90, v.d90p, v.total]));
+  } else {
+    filename = 'Aging_Piutang_San_Medical_Centre.csv';
+    rows.push(['Penjamin / Asuransi', 'Invoice', '0-30 Hari', '31-60 Hari', '61-90 Hari', 'Total Piutang']);
+    if (document.getElementById('ar-bpjs-toggle').checked) {
+      rows.push(['BPJS Kesehatan (Billing Nov 2026)', 1, DATA.bpjs_nov_receivable, 0, 0, DATA.bpjs_nov_receivable]);
+    }
+    DATA.ar_customers.forEach(c => rows.push([c.name, c.cnt, c.d30, c.d60, c.d90, c.total]));
+  }
+  const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('File CSV berhasil diunduh: ' + filename, 'info');
+}
+
+// ============================================================================
+// 9. INITIALIZATION (DEFAULT: LABA RUGI)
+// ============================================================================
+window.onload = function () {
+  renderLabaRugi();
+};
+</script>
+</body>
+</html>
